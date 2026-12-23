@@ -192,7 +192,7 @@ export async function buildSalmonWeeklyPlannerPdf(): Promise<jsPDF> {
   doc.setFont("helvetica", "bold");
   doc.setFontSize(7.6);
   setText(SAGE_DARK);
-  doc.text("BABYBITES  ·  6–9 MONTHS", PW / 2, 31.6, { align: "center" });
+  doc.text("BABYBITES  ·  6+ MONTHS REAL FOOD", PW / 2, 31.6, { align: "center" });
 
   // Cover Title
   doc.setFont("times", "bold");
@@ -211,7 +211,7 @@ export async function buildSalmonWeeklyPlannerPdf(): Promise<jsPDF> {
   setText(MUTED);
   doc.text("Featuring Salmon, Spinach & Quinoa Soup", PW / 2, 84, { align: "center" });
   doc.setFontSize(9);
-  doc.text("Gentle textures, balanced nutrients, and calm stress-free mealtimes", PW / 2, 91, {
+  doc.text("Pancakes, nourishing soups, BLW finger foods & real family bites", PW / 2, 91, {
     align: "center",
   });
 
@@ -248,9 +248,9 @@ export async function buildSalmonWeeklyPlannerPdf(): Promise<jsPDF> {
 
   // 3 Cover Highlight Pills
   const pills: [string, RGB, RGB][] = [
-    ["7-Day Sample Plan", SAGE_TINT, SAGE_DEEP],
-    ["Smart Grocery List", GOLD_BG, GOLD_TEXT],
-    ["13 Easy Recipes", TERRACOTTA_TINT, TERRACOTTA],
+    ["6+ Months Real Food", SAGE_TINT, SAGE_DEEP],
+    ["Soups & Pancakes", GOLD_BG, GOLD_TEXT],
+    ["BLW Finger Foods", TERRACOTTA_TINT, TERRACOTTA],
   ];
   const pillW = 49;
   const pillGap = 5;
@@ -287,7 +287,7 @@ export async function buildSalmonWeeklyPlannerPdf(): Promise<jsPDF> {
   /* PAGE 2: WEEK 1 MEAL PLANNER TABLE (MATCHES UPLOADED SCREENSHOT)    */
   /* ------------------------------------------------------------------ */
   doc.addPage();
-  drawChrome("6–9 MONTHS · WEEK 1");
+  drawChrome("6+ MONTHS · WEEK 1");
   let y = TOP + 2;
 
   doc.setFont("times", "bold");
@@ -300,7 +300,7 @@ export async function buildSalmonWeeklyPlannerPdf(): Promise<jsPDF> {
   doc.setFontSize(9.2);
   setText(MUTED);
   const intro = wrap(
-    "Monday and Tuesday include all four daily meals, while Wednesday through Sunday offer two to three nourishing dishes each day. A few remaining slots are softly reserved for BabyBites.",
+    "Real 6+ months foods—not just purees! Fluffy pancakes, nourishing soups, soft BLW finger foods, and family-style meals. Monday and Tuesday include all 4 meals, with 2–3 open daily through Sunday.",
     CW - 8,
   );
   doc.text(intro, M, y);
@@ -917,7 +917,7 @@ export async function buildSalmonWeeklyPlannerPdf(): Promise<jsPDF> {
     (r) => !r.featured && !r.id.startsWith("mon-") && !r.id.startsWith("tue-"),
   );
   doc.addPage();
-  drawChrome("DAYS 3–7 · HIGHLIGHTS");
+  drawChrome("DAYS 3–7 · REAL FOOD HIGHLIGHTS");
   y = TOP + 1;
   doc.setFont("times", "bold");
   doc.setFontSize(20);
@@ -927,74 +927,72 @@ export async function buildSalmonWeeklyPlannerPdf(): Promise<jsPDF> {
   doc.setFont("helvetica", "normal");
   doc.setFontSize(8.5);
   setText(MUTED);
-  doc.text("Five nourishing recipes from Wednesday through Sunday—ready whenever you are.", M, y);
+  doc.text("Six 6+ months real-food dishes: pancakes, soups, baked fish, meatballs & soft pasta.", M, y);
   y += 6;
 
-  restWeek.forEach((recipe, idx) => {
+  const h6 = 52;
+  restWeek.slice(0, 6).forEach((recipe, idx) => {
     const col = idx % 2;
     const row = Math.floor(idx / 2);
     drawCompactCard(
       M + col * (cardW + 6),
-      y + row * (cardH + 5),
+      y + row * (h6 + 4.5),
       cardW,
-      cardH,
+      h6,
       recipe,
       SKY_DARK,
       SKY_TINT,
     );
   });
 
-  // 6th slot card listing reserved dinner/snack teasers gently
-  const rx = M + cardW + 6;
-  const ry = y + 2 * (cardH + 5);
+  // Compact full-width reserved slots card below the 2x3 grid
+  const ry = y + 3 * (h6 + 4.5) + 2;
   setFill(SAGE_TINT);
   setDraw(SAGE_SOFT);
   doc.setLineWidth(0.3);
-  doc.roundedRect(rx, ry, cardW, cardH, 3, 3, "FD");
+  doc.roundedRect(M, ry, CW, 34, 3, 3, "FD");
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(7.2);
+  doc.setFontSize(7);
   setText(SAGE_DARK);
-  doc.text("RESERVED IN BABYBITES", rx + 5.5, ry + 8);
+  doc.text("RESERVED IN BABYBITES  ·  8 MORE IDEAS WAITING", M + 5.5, ry + 7);
+
+  reservedSlotsNote.forEach((n, idx) => {
+    const colIdx = idx % 2;
+    const rowIdx = Math.floor(idx / 2);
+    const nx = M + 5.5 + colIdx * (CW / 2 - 2);
+    const ny = ry + 13.5 + rowIdx * 6.5;
+    setText(SAGE_DEEP);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(7.1);
+    doc.text(`${n.dayLabel} (${n.slot}):`, nx, ny);
+    doc.setFont("helvetica", "normal");
+    setText(MUTED);
+    doc.text(wrap(n.hint, CW / 2 - 38)[0], nx + 33, ny);
+  });
+  doc.link(M, ry, CW, 34, { url: BABYBITES_JOIN_URL });
+
+  // Clean bottom calm band
+  y = ry + 39;
+  setFill(WHITE);
+  setDraw(LINE);
+  doc.roundedRect(M, y, CW, 24, 3.5, 3.5, "FD");
   doc.setFont("times", "bold");
   doc.setFontSize(12);
   setText(SAGE_DEEP);
-  doc.text("8 More Ideas Waiting", rx + 5.5, ry + 15.5);
-  let ty = ry + 22.5;
+  doc.text("Ready for Weeks 2 through 12?", M + 7, y + 9.5);
   doc.setFont("helvetica", "normal");
-  doc.setFontSize(7.1);
-  reservedSlotsNote.forEach((n) => {
-    setText(SAGE_DEEP);
-    doc.setFont("helvetica", "bold");
-    doc.text(`${n.dayLabel} (${n.slot}):`, rx + 5.5, ty);
-    doc.setFont("helvetica", "normal");
-    setText(MUTED);
-    doc.text(n.hint, rx + 5.5, ty + 3.2);
-    ty += 6.7;
-  });
-  doc.link(rx, ry, cardW, cardH, { url: BABYBITES_JOIN_URL });
-
-  // Clean bottom calm band
-  y = ry + cardH + 10;
-  setFill(WHITE);
-  setDraw(LINE);
-  doc.roundedRect(M, y, CW, 28, 3.5, 3.5, "FD");
-  doc.setFont("times", "bold");
-  doc.setFontSize(13);
-  setText(SAGE_DEEP);
-  doc.text("Ready for Weeks 2 through 12?", M + 8, y + 10.5);
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(8.2);
+  doc.setFontSize(8);
   setText(MUTED);
   doc.text(
-    "Unlock every stage (6–9m, 9–12m & 12m+), auto-sorted shopping lists, and 250+ recipes inside BabyBites.",
-    M + 8,
-    y + 17.5,
+    "Unlock 6+, 9+ & 12+ month real-food plans, auto-sorted shopping lists, and 250+ recipes.",
+    M + 7,
+    y + 15.8,
   );
   doc.setFont("helvetica", "bold");
   doc.setFontSize(8);
   setText(SAGE_DARK);
-  doc.text("join.babybites.space ->", PW - M - 8, y + 14.5, { align: "right" });
-  doc.link(M, y, CW, 28, { url: BABYBITES_JOIN_URL });
+  doc.text("join.babybites.space ->", PW - M - 7, y + 12.8, { align: "right" });
+  doc.link(M, y, CW, 24, { url: BABYBITES_JOIN_URL });
 
   /* ------------------------------------------------------------------ */
   /* PAGE 7: ELEGANT CLOSING PAGE & APP INVITATION                      */

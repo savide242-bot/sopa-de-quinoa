@@ -202,7 +202,7 @@ const WeeklyMealPlannerTab = ({ onOpenRecipe }: WeeklyMealPlannerTabProps) => {
           {/* Hairline Top Meta Header (Matches Screenshot) */}
           <div className="flex items-center justify-between text-[10px] sm:text-[11px] font-semibold tracking-[0.14em] uppercase text-[#7A807C] pb-2.5 border-b border-[#DEDAD0]">
             <span>Baby Meal Planner</span>
-            <span>6–9 Months &middot; Week 1</span>
+            <span>6+ Months &middot; Week 1</span>
           </div>
 
           {/* Title & Subtitle */}
@@ -212,9 +212,10 @@ const WeeklyMealPlannerTab = ({ onOpenRecipe }: WeeklyMealPlannerTabProps) => {
                 Week 1 Meal Planner
               </h1>
               <p className="text-xs sm:text-sm text-[#636B65] mt-2 max-w-xl leading-relaxed">
-                <strong>Monday &amp; Tuesday are 100% complete</strong> with all four meals, and{" "}
-                <strong>Wednesday to Sunday include 2 to 3 daily recipes</strong> centered around{" "}
-                <strong className="text-[#24392C]">Salmon, Spinach &amp; Quinoa Soup</strong>.
+                Real <strong>6+ months food</strong>—not just purees! Fluffy{" "}
+                <strong>pancakes, nourishing soups, BLW finger foods</strong>, and family-style
+                bites. <strong>Monday &amp; Tuesday are 100% complete</strong>, with 2 to 3 meals
+                open every day through Sunday.
               </p>
             </div>
 
@@ -483,8 +484,9 @@ const WeeklyMealPlannerTab = ({ onOpenRecipe }: WeeklyMealPlannerTabProps) => {
             How to Prepare Each Meal
           </h2>
           <p className="text-xs sm:text-sm text-[#636B65] mt-1 max-w-2xl leading-relaxed">
-            Follow every meal from <strong>Monday and Tuesday in full</strong>, plus our favorite
-            nourishing dishes from Wednesday through Sunday.
+            Follow every <strong>6+ months meal</strong> from Monday and Tuesday in full, plus our
+            favorite real-food pancakes, soups, baked fish, meatballs &amp; soft pasta through
+            Sunday.
           </p>
         </div>
 
