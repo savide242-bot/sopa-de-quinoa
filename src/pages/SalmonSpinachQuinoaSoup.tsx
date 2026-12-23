@@ -151,7 +151,7 @@ const SalmonSpinachQuinoaSoup = ({ initialTab = "recipe" }: SalmonSpinachQuinoaS
   };
 
   return (
-    <div className="min-h-screen bg-[#FDFBF7] text-[#2D312E] antialiased pb-12">
+    <div className="min-h-screen bg-[#FDFBF7] text-[#2D312E] antialiased pb-12 overflow-x-clip">
       {/* Top Banner Navigation with Dedicated Recipe / Weekly Meal Plan Tabs */}
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-amber-100/80 px-3 sm:px-5 py-2 shadow-xs">
         <div className="max-w-4xl mx-auto flex items-center justify-between gap-2">
@@ -298,7 +298,7 @@ const SalmonSpinachQuinoaSoup = ({ initialTab = "recipe" }: SalmonSpinachQuinoaS
               </p>
 
               {/* Metrics Grid */}
-              <div className="grid grid-cols-4 gap-2 text-center mb-3">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center mb-3">
                 {[
                   { icon: Clock, label: "Prep Time", value: "10 min" },
                   { icon: Flame, label: "Cook Time", value: "18 min" },
@@ -362,7 +362,7 @@ const SalmonSpinachQuinoaSoup = ({ initialTab = "recipe" }: SalmonSpinachQuinoaS
 
           {/* Why it works / Health Benefits */}
           <section className="px-4 py-3 max-w-2xl mx-auto">
-            <div className="grid grid-cols-4 gap-2 text-center">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
               {[
                 {
                   icon: Brain,

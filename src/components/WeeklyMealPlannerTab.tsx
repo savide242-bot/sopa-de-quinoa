@@ -68,6 +68,57 @@ const MealSlot = ({ cell }: { cell: MealCell }) => {
   );
 };
 
+const MobileMealItem = ({ label, cell }: { label: string; cell: MealCell }) => {
+  if (cell.reserved) {
+    return (
+      <a
+        href={BABYBITES_JOIN_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="flex flex-col justify-between rounded-xl bg-[#FAF7F1] border border-dashed border-[#D8CFC0] px-2.5 py-2 min-w-0 active:scale-[0.99] transition-transform"
+      >
+        <span className="text-[9px] font-extrabold uppercase tracking-[0.08em] text-[#7D857E]">
+          {label}
+        </span>
+        <span className="text-[11px] font-medium italic text-[#8A7F70] mt-1 leading-tight">
+          Reserved in
+        </span>
+        <span className="text-[10.5px] font-bold text-[#5D7A63] mt-0.5 leading-tight">
+          BabyBites App →
+        </span>
+      </a>
+    );
+  }
+
+  return (
+    <div
+      className={`flex flex-col justify-start rounded-xl px-2.5 py-2 min-w-0 border ${
+        cell.highlight
+          ? "bg-[#FFF5DF] border-[#E5C17A]"
+          : "bg-white/95 border-[#E6EAE3]"
+      }`}
+    >
+      <div className="flex items-center justify-between gap-1 flex-wrap">
+        <span className="text-[9px] font-extrabold uppercase tracking-[0.08em] text-[#5D7A63]">
+          {label}
+        </span>
+        {cell.sublabel && (
+          <span className="inline-flex items-center rounded bg-[#5D7A63]/14 px-1.5 py-0.5 text-[7.5px] font-extrabold uppercase tracking-wider text-[#244032]">
+            {cell.sublabel}
+          </span>
+        )}
+      </div>
+      <span
+        className={`text-[11.5px] mt-1 leading-snug break-words ${
+          cell.highlight ? "font-extrabold text-[#7B450C]" : "font-semibold text-[#2D312E]"
+        }`}
+      >
+        {cell.title}
+      </span>
+    </div>
+  );
+};
+
 const WeeklyMealPlannerTab = ({ onOpenRecipe }: WeeklyMealPlannerTabProps) => {
   const [checkedGrocery, setCheckedGrocery] = useState<Record<string, boolean>>({});
   const [pdfState, setPdfState] = useState<"idle" | "generating" | "done">("idle");
@@ -93,7 +144,7 @@ const WeeklyMealPlannerTab = ({ onOpenRecipe }: WeeklyMealPlannerTabProps) => {
       type="button"
       onClick={handleDownloadPdf}
       disabled={pdfState === "generating"}
-      className={`inline-flex items-center justify-center gap-2 font-extrabold rounded-full transition-all active:scale-[0.98] disabled:opacity-75 ${
+      className={`inline-flex items-center justify-center gap-2 font-extrabold rounded-full transition-all active:scale-[0.98] disabled:opacity-75 max-w-full w-full sm:w-auto text-center ${
         variant === "primary"
           ? "text-xs text-white bg-[#5D7A63] hover:bg-[#49634E] px-5 py-2.5 shadow-sm hover:shadow"
           : "text-[11px] text-[#244032] bg-white hover:bg-[#EAF0E8] border border-[#C9D8C5] px-4 py-2 shadow-2xs"
@@ -175,53 +226,92 @@ const WeeklyMealPlannerTab = ({ onOpenRecipe }: WeeklyMealPlannerTabProps) => {
             </div>
           </div>
 
-          {/* Sage Green Planner Table */}
-          <div className="overflow-x-auto -mx-2 px-2 pb-1">
-            <div className="min-w-[680px] rounded-xl overflow-hidden border border-[#E1E5DC] shadow-sm bg-white">
-              <div className="grid grid-cols-[112px_repeat(4,1fr)] bg-[#5D7A63] text-white text-[10.5px] font-extrabold uppercase tracking-[0.08em]">
-                <div className="px-3.5 py-3">Day</div>
-                <div className="px-3 py-3 border-l border-white/15">Breakfast</div>
-                <div className="px-3 py-3 border-l border-white/15">Lunch</div>
-                <div className="px-3 py-3 border-l border-white/15">Dinner</div>
-                <div className="px-3 py-3 border-l border-white/15">Snack</div>
-              </div>
-
-              <div className="divide-y divide-[#E4E2D9]">
-                {weeklyPlanRows.map((row, idx) => (
-                  <div
-                    key={row.day}
-                    className={`grid grid-cols-[112px_repeat(4,1fr)] items-stretch ${
-                      idx % 2 === 0 ? "bg-white" : "bg-[#EAF0E8]"
-                    }`}
-                  >
-                    <div className="px-3.5 py-2.5 flex flex-col justify-center">
-                      <span className="text-xs font-extrabold text-[#4E6B54] leading-tight">
-                        {row.day}
-                      </span>
-                      <span className="text-[9.5px] font-semibold uppercase tracking-wider text-[#8C928E] mt-0.5">
-                        {row.shortDay}
-                      </span>
-                      {row.fullDay && (
-                        <span className="mt-1 inline-flex w-fit items-center rounded-full bg-[#DCE9DA] px-1.5 py-0.5 text-[8px] font-black uppercase tracking-wider text-[#244032]">
-                          Full Day
-                        </span>
-                      )}
-                    </div>
-                    <div className="px-2 py-2 border-l border-[#E6E4DC]">
-                      <MealSlot cell={row.breakfast} />
-                    </div>
-                    <div className="px-2 py-2 border-l border-[#E6E4DC]">
-                      <MealSlot cell={row.lunch} />
-                    </div>
-                    <div className="px-2 py-2 border-l border-[#E6E4DC]">
-                      <MealSlot cell={row.dinner} />
-                    </div>
-                    <div className="px-2 py-2 border-l border-[#E6E4DC]">
-                      <MealSlot cell={row.snack} />
-                    </div>
+          {/* Mobile-First PDF Sheet Cards (< md) — ZERO horizontal scrolling */}
+          <div className="md:hidden space-y-2.5">
+            {weeklyPlanRows.map((row, idx) => (
+              <div
+                key={row.day}
+                className={`rounded-2xl overflow-hidden border border-[#DDE4DA] shadow-xs ${
+                  idx % 2 === 0 ? "bg-white" : "bg-[#EEF3EC]"
+                }`}
+              >
+                {/* Sage Day Header Bar */}
+                <div className="bg-[#5D7A63] text-white px-3.5 py-2 flex items-center justify-between gap-2">
+                  <div className="flex items-baseline gap-2 min-w-0">
+                    <span className="text-sm font-black tracking-tight">{row.day}</span>
+                    <span className="text-[9.5px] font-semibold uppercase tracking-wider text-emerald-100/90">
+                      {row.shortDay}
+                    </span>
                   </div>
-                ))}
+                  {row.fullDay ? (
+                    <span className="rounded-full bg-[#FFF5DF] text-[#244032] px-2 py-0.5 text-[8.5px] font-black uppercase tracking-wider flex-shrink-0">
+                      Full Day
+                    </span>
+                  ) : (
+                    <span className="text-[9px] font-semibold text-emerald-100/90 flex-shrink-0">
+                      {row.shortDay === "Day 3" || row.shortDay === "Day 4"
+                        ? "3 meals open"
+                        : "2 meals open"}
+                    </span>
+                  )}
+                </div>
+
+                {/* Clean 2x2 Grid Fits Every Phone Width */}
+                <div className="p-2.5 grid grid-cols-2 gap-2">
+                  <MobileMealItem label="Breakfast" cell={row.breakfast} />
+                  <MobileMealItem label="Lunch" cell={row.lunch} />
+                  <MobileMealItem label="Dinner" cell={row.dinner} />
+                  <MobileMealItem label="Snack" cell={row.snack} />
+                </div>
               </div>
+            ))}
+          </div>
+
+          {/* Desktop & Tablet Editorial Table (>= md) — Matches Uploaded Screenshot */}
+          <div className="hidden md:block rounded-xl overflow-hidden border border-[#E1E5DC] shadow-sm bg-white">
+            <div className="grid grid-cols-[112px_repeat(4,1fr)] bg-[#5D7A63] text-white text-[10.5px] font-extrabold uppercase tracking-[0.08em]">
+              <div className="px-3.5 py-3">Day</div>
+              <div className="px-3 py-3 border-l border-white/15">Breakfast</div>
+              <div className="px-3 py-3 border-l border-white/15">Lunch</div>
+              <div className="px-3 py-3 border-l border-white/15">Dinner</div>
+              <div className="px-3 py-3 border-l border-white/15">Snack</div>
+            </div>
+
+            <div className="divide-y divide-[#E4E2D9]">
+              {weeklyPlanRows.map((row, idx) => (
+                <div
+                  key={row.day}
+                  className={`grid grid-cols-[112px_repeat(4,1fr)] items-stretch ${
+                    idx % 2 === 0 ? "bg-white" : "bg-[#EAF0E8]"
+                  }`}
+                >
+                  <div className="px-3.5 py-2.5 flex flex-col justify-center">
+                    <span className="text-xs font-extrabold text-[#4E6B54] leading-tight">
+                      {row.day}
+                    </span>
+                    <span className="text-[9.5px] font-semibold uppercase tracking-wider text-[#8C928E] mt-0.5">
+                      {row.shortDay}
+                    </span>
+                    {row.fullDay && (
+                      <span className="mt-1 inline-flex w-fit items-center rounded-full bg-[#DCE9DA] px-1.5 py-0.5 text-[8px] font-black uppercase tracking-wider text-[#244032]">
+                        Full Day
+                      </span>
+                    )}
+                  </div>
+                  <div className="px-2 py-2 border-l border-[#E6E4DC]">
+                    <MealSlot cell={row.breakfast} />
+                  </div>
+                  <div className="px-2 py-2 border-l border-[#E6E4DC]">
+                    <MealSlot cell={row.lunch} />
+                  </div>
+                  <div className="px-2 py-2 border-l border-[#E6E4DC]">
+                    <MealSlot cell={row.dinner} />
+                  </div>
+                  <div className="px-2 py-2 border-l border-[#E6E4DC]">
+                    <MealSlot cell={row.snack} />
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
 
@@ -513,12 +603,12 @@ const WeeklyMealPlannerTab = ({ onOpenRecipe }: WeeklyMealPlannerTabProps) => {
                 {reservedSlotsNote.map((item) => (
                   <li
                     key={`${item.dayLabel}-${item.slot}`}
-                    className="flex items-center justify-between gap-2 bg-white/80 rounded-lg px-3 py-1.5 text-[11px] border border-[#DCE5D9]"
+                    className="flex flex-col xs:flex-row sm:flex-row sm:items-center justify-between gap-0.5 sm:gap-2 bg-white/80 rounded-lg px-3 py-2 text-[11px] border border-[#DCE5D9]"
                   >
                     <span className="font-bold text-[#24392C]">
                       {item.dayLabel} <span className="font-normal text-[#636B65]">({item.slot})</span>
                     </span>
-                    <span className="text-[10px] text-[#5D7A63] font-medium text-right">
+                    <span className="text-[10px] text-[#5D7A63] font-medium sm:text-right">
                       {item.hint}
                     </span>
                   </li>
