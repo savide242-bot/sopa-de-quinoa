@@ -10,7 +10,7 @@ import {
 
 const PW = 210;
 const PH = 297;
-const M = 15;
+const M = 14;
 const CW = PW - M * 2;
 
 type RGB = [number, number, number];
@@ -24,7 +24,7 @@ const SAGE_DARK: RGB = [82, 112, 89];
 const SAGE_DEEP: RGB = [36, 64, 50];
 const SAGE_SOFT: RGB = [208, 222, 206];
 const GOLD_BG: RGB = [255, 245, 224];
-const GOLD_BORDER: RGB = [224, 180, 108];
+const GOLD_BORDER: RGB = [220, 178, 102];
 const GOLD_TEXT: RGB = [132, 76, 18];
 
 const DAY_PALETTES: Record<
@@ -33,19 +33,19 @@ const DAY_PALETTES: Record<
 > = {
   sage: {
     dark: [82, 112, 89],
-    soft: [208, 222, 206],
+    soft: [204, 219, 202],
     tint: [236, 242, 234],
     pillText: [36, 64, 50],
   },
   terracotta: {
     dark: [168, 111, 84],
-    soft: [234, 214, 200],
+    soft: [230, 208, 193],
     tint: [251, 241, 234],
     pillText: [125, 75, 52],
   },
   sky: {
     dark: [88, 117, 142],
-    soft: [205, 220, 232],
+    soft: [200, 216, 230],
     tint: [236, 243, 248],
     pillText: [50, 77, 100],
   },
@@ -125,42 +125,69 @@ export async function buildSalmonWeeklyPlannerPdf(): Promise<jsPDF> {
   const setText = (c: RGB) => doc.setTextColor(c[0], c[1], c[2]);
   const wrap = (text: string, w: number) => doc.splitTextToSize(text, w) as string[];
 
+  // Reusable eBook ornamental divider line with center diamond
+  const drawEbookDivider = (yPos: number, label: string, lineColor: RGB, labelColor: RGB) => {
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(6.6);
+    const textW = doc.getTextWidth(label.toUpperCase()) + 8;
+    const center = PW / 2;
+    setDraw(lineColor);
+    doc.setLineWidth(0.3);
+    doc.line(M, yPos, center - textW / 2 - 2.5, yPos);
+    doc.line(center + textW / 2 + 2.5, yPos, PW - M, yPos);
+
+    // Subtle diamond accents
+    setFill(GOLD_BORDER);
+    doc.circle(center - textW / 2 - 1.2, yPos, 0.7, "F");
+    doc.circle(center + textW / 2 + 1.2, yPos, 0.7, "F");
+
+    setText(labelColor);
+    doc.text(label.toUpperCase(), center, yPos + 0.9, { align: "center" });
+  };
+
   const drawChrome = (rightLabel: string, tintCircle: RGB = [238, 243, 235]) => {
     setFill(CREAM);
     doc.rect(0, 0, PW, PH, "F");
 
+    // Soft botanical glow top right
     setFill(tintCircle);
-    doc.circle(PW + 8, -10, 38, "F");
+    doc.circle(PW + 8, -10, 42, "F");
+
+    // Delicate inner eBook frame line
+    setDraw([231, 227, 218]);
+    doc.setLineWidth(0.25);
+    doc.roundedRect(8, 8, PW - 16, PH - 16, 3, 3, "S");
 
     doc.setFont("helvetica", "normal");
-    doc.setFontSize(7.1);
+    doc.setFontSize(6.9);
     setText(MUTED);
-    doc.text("BABY MEAL PLANNER  ·  6+ MONTHS", M, 12);
-    doc.text(rightLabel.toUpperCase(), PW - M, 12, { align: "right" });
+    doc.text("BABYBITES EBOOK  ·  6+ MONTHS REAL FOOD", M, 13.2);
+    doc.text(rightLabel.toUpperCase(), PW - M, 13.2, { align: "right" });
     setDraw(LINE);
     doc.setLineWidth(0.25);
-    doc.line(M, 15, PW - M, 15);
+    doc.line(M, 15.6, PW - M, 15.6);
 
+    // Footer
     setDraw(LINE);
     doc.setLineWidth(0.2);
-    doc.line(M, PH - 13.5, PW - M, PH - 13.5);
+    doc.line(M, PH - 14, PW - M, PH - 14);
     doc.setFont("helvetica", "normal");
-    doc.setFontSize(7);
+    doc.setFontSize(6.9);
     setText(MUTED);
-    doc.text("BabyBites  ·  Real food for every stage  ·  ", M, PH - 8.5);
+    doc.text("BabyBites  ·  Real food for every stage  ·  ", M, PH - 9.8);
     doc.setFont("helvetica", "bold");
     setText(SAGE_DARK);
-    const linkX = M + 52;
-    doc.text("join.babybites.space", linkX, PH - 8.5);
-    doc.link(linkX, PH - 12, 33, 5, { url: BABYBITES_JOIN_URL });
+    const linkX = M + 51;
+    doc.text("join.babybites.space", linkX, PH - 9.8);
+    doc.link(linkX, PH - 13, 33, 4.5, { url: BABYBITES_JOIN_URL });
 
     doc.setFont("helvetica", "normal");
     setText(MUTED);
-    doc.text(`Page ${doc.getNumberOfPages()} of 10`, PW - M, PH - 8.5, { align: "right" });
+    doc.text(`Page ${doc.getNumberOfPages()} of 10`, PW - M, PH - 9.8, { align: "right" });
   };
 
   /* ------------------------------------------------------------------ */
-  /* PAGE 1: EDITORIAL COVER                                            */
+  /* PAGE 1: LUXURY EBOOK COVER                                         */
   /* ------------------------------------------------------------------ */
   setFill(CREAM);
   doc.rect(0, 0, PW, PH, "F");
@@ -172,21 +199,22 @@ export async function buildSalmonWeeklyPlannerPdf(): Promise<jsPDF> {
   setFill([239, 244, 237]);
   doc.circle(PW - 10, 42, 34, "F");
 
+  // Double editorial cover border
   setDraw(SAGE_SOFT);
-  doc.setLineWidth(0.45);
-  doc.roundedRect(11, 11, PW - 22, PH - 22, 4, 4, "S");
+  doc.setLineWidth(0.5);
+  doc.roundedRect(10, 10, PW - 20, PH - 20, 4, 4, "S");
   setDraw(GOLD_BORDER);
-  doc.setLineWidth(0.2);
-  doc.roundedRect(13.5, 13.5, PW - 27, PH - 27, 3, 3, "S");
+  doc.setLineWidth(0.22);
+  doc.roundedRect(12.8, 12.8, PW - 25.6, PH - 25.6, 3, 3, "S");
 
   setFill(WHITE);
   setDraw(SAGE_SOFT);
   doc.setLineWidth(0.25);
-  doc.roundedRect((PW - 72) / 2, 26, 72, 8.5, 4.2, 4.2, "FD");
+  doc.roundedRect((PW - 76) / 2, 26, 76, 8.5, 4.2, 4.2, "FD");
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(7.5);
+  doc.setFontSize(7.4);
   setText(SAGE_DARK);
-  doc.text("BABYBITES  ·  6+ MONTHS REAL FOOD", PW / 2, 31.6, { align: "center" });
+  doc.text("BABYBITES EBOOK  ·  6+ MONTHS", PW / 2, 31.6, { align: "center" });
 
   doc.setFont("times", "bold");
   doc.setFontSize(34);
@@ -194,15 +222,20 @@ export async function buildSalmonWeeklyPlannerPdf(): Promise<jsPDF> {
   doc.text("Week 1 Baby", PW / 2, 55, { align: "center" });
   doc.text("Meal Planner", PW / 2, 68, { align: "center" });
 
+  // Gold ornament under title
+  setDraw(GOLD_BORDER);
+  doc.setLineWidth(0.4);
+  doc.line(PW / 2 - 24, 74.5, PW / 2 - 3, 74.5);
+  doc.line(PW / 2 + 3, 74.5, PW / 2 + 24, 74.5);
   setFill(GOLD_BORDER);
-  doc.roundedRect((PW - 26) / 2, 74, 26, 1.1, 0.5, 0.5, "F");
+  doc.circle(PW / 2, 74.5, 1.1, "F");
 
   doc.setFont("helvetica", "normal");
   doc.setFontSize(11);
   setText(MUTED);
   doc.text("Featuring Salmon, Spinach & Quinoa Soup", PW / 2, 84, { align: "center" });
   doc.setFontSize(9);
-  doc.text("Organized day by day: 2 easy recipes + daily shopping list", PW / 2, 91, {
+  doc.text("7 Daily Chapters · Ingredients, Easy Steps & Daily Shopping Lists", PW / 2, 91, {
     align: "center",
   });
 
@@ -229,7 +262,7 @@ export async function buildSalmonWeeklyPlannerPdf(): Promise<jsPDF> {
 
   const pills: [string, RGB, RGB][] = [
     ["6+ Months Real Food", [235, 241, 233], SAGE_DEEP],
-    ["2 Recipes Per Day", GOLD_BG, GOLD_TEXT],
+    ["14 Complete Recipes", GOLD_BG, GOLD_TEXT],
     ["Daily Shopping Lists", [251, 240, 232], [125, 75, 52]],
   ];
   const pillW = 50;
@@ -250,7 +283,7 @@ export async function buildSalmonWeeklyPlannerPdf(): Promise<jsPDF> {
   doc.setFont("helvetica", "normal");
   doc.setFontSize(8.2);
   setText(MUTED);
-  doc.text("One clean page per day · Pancakes, nourishing soups & BLW finger foods", PW / 2, 260, {
+  doc.text("Pancakes · Nourishing Soups · BLW Finger Foods · Family-Style Bites", PW / 2, 260, {
     align: "center",
   });
   doc.setFont("helvetica", "bold");
@@ -260,38 +293,38 @@ export async function buildSalmonWeeklyPlannerPdf(): Promise<jsPDF> {
   doc.link((PW - 72) / 2, 265.5, 72, 7, { url: BABYBITES_JOIN_URL });
 
   /* ------------------------------------------------------------------ */
-  /* PAGE 2: WEEK 1 MEAL PLANNER OVERVIEW TABLE                         */
+  /* PAGE 2: WEEK 1 OVERVIEW TABLE                                      */
   /* ------------------------------------------------------------------ */
   doc.addPage();
-  drawChrome("6+ MONTHS · WEEK 1 OVERVIEW");
+  drawChrome("CONTENTS & WEEK 1 OVERVIEW");
   let y = 24;
 
   doc.setFont("times", "bold");
   doc.setFontSize(26);
   setText(SAGE_DEEP);
   doc.text("Week 1 Meal Planner", M, y + 3);
-  y += 10.5;
+  y += 10;
 
   doc.setFont("helvetica", "normal");
-  doc.setFontSize(9.2);
+  doc.setFontSize(9);
   setText(MUTED);
   doc.text(
     wrap(
-      "Real 6+ months foods all week long! Follow the next 7 pages—one page per day—each showing that day's foods, 2 easy step-by-step recipes, and that day's exact shopping list.",
-      CW - 6,
+      "Your calm real-food guide for 6+ months. Each of the next 7 chapter pages gives you that day's foods, 2 complete recipes (with exact ingredients + simple steps), and that day's shopping list.",
+      CW - 4,
     ),
     M,
     y,
   );
-  y += 15;
+  y += 14;
 
-  const cols = [26, (CW - 26) / 4, (CW - 26) / 4, (CW - 26) / 4, (CW - 26) / 4];
+  const cols = [27, (CW - 27) / 4, (CW - 27) / 4, (CW - 27) / 4, (CW - 27) / 4];
   const heads = ["DAY", "BREAKFAST", "LUNCH", "DINNER", "SNACK"];
 
   setFill(SAGE_DARK);
   doc.roundedRect(M, y, CW, 11.5, 2.2, 2.2, "F");
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(8.2);
+  doc.setFontSize(8.1);
   setText(WHITE);
   let hx = M;
   heads.forEach((h, i) => {
@@ -311,18 +344,18 @@ export async function buildSalmonWeeklyPlannerPdf(): Promise<jsPDF> {
     doc.setFont("helvetica", "bold");
     doc.setFontSize(8.8);
     setText(SAGE_DARK);
-    doc.text(row.day, M + 3.5, y + 9.5);
+    doc.text(row.day, M + 3.5, y + 9.2);
     doc.setFont("helvetica", "normal");
-    doc.setFontSize(6.8);
+    doc.setFontSize(6.6);
     setText(MUTED);
-    doc.text(`${row.shortDay.toUpperCase()} · P.${idx + 3}`, M + 3.5, y + 13.8);
+    doc.text(`CH. 0${idx + 1} · P.${idx + 3}`, M + 3.5, y + 13.5);
     if (row.fullDay) {
       setFill([219, 234, 217]);
-      doc.roundedRect(M + 3.2, y + 16, 17, 4.4, 1.5, 1.5, "F");
+      doc.roundedRect(M + 3.2, y + 15.8, 17, 4.4, 1.5, 1.5, "F");
       doc.setFont("helvetica", "bold");
       doc.setFontSize(5.5);
       setText(SAGE_DEEP);
-      doc.text("FULL DAY", M + 11.7, y + 19, { align: "center" });
+      doc.text("FULL DAY", M + 11.7, y + 18.8, { align: "center" });
     }
 
     const cells = [row.breakfast, row.lunch, row.dinner, row.snack];
@@ -349,7 +382,7 @@ export async function buildSalmonWeeklyPlannerPdf(): Promise<jsPDF> {
           doc.roundedRect(cx + 1.5, y + 2, cols[ci + 1] - 3, rowH - 4, 1.6, 1.6, "FD");
         }
         doc.setFont("helvetica", c.highlight ? "bold" : "normal");
-        doc.setFontSize(7.7);
+        doc.setFontSize(7.6);
         setText(c.highlight ? GOLD_TEXT : INK);
         const lines = wrap(c.title, cols[ci + 1] - 6.5);
         const sy = lines.length > 2 ? y + 7.2 : y + 10.4;
@@ -358,7 +391,7 @@ export async function buildSalmonWeeklyPlannerPdf(): Promise<jsPDF> {
         });
         if (c.sublabel) {
           doc.setFont("helvetica", "bold");
-          doc.setFontSize(5.8);
+          doc.setFontSize(5.7);
           setText(SAGE_DARK);
           doc.text(c.sublabel.toUpperCase(), cx + 3.4, y + rowH - 3.6);
         }
@@ -368,73 +401,74 @@ export async function buildSalmonWeeklyPlannerPdf(): Promise<jsPDF> {
     y += rowH;
   });
 
-  // How to use guide strip
-  y += 12;
-  setFill(WHITE);
-  setDraw(SAGE_SOFT);
-  doc.setLineWidth(0.35);
-  doc.roundedRect(M, y, CW, 34, 3.5, 3.5, "FD");
-  setFill(SAGE_DARK);
-  doc.roundedRect(M, y, 3.5, 34, 1.5, 1.5, "F");
-
-  doc.setFont("times", "bold");
-  doc.setFontSize(13.5);
-  setText(SAGE_DEEP);
-  doc.text("How This Planner Works (Pages 3–9)", M + 9, y + 10);
+  y += 11;
+  drawEbookDivider(y, "How Each Chapter Page Works", SAGE_SOFT, SAGE_DARK);
+  y += 6;
 
   const howCols: [string, string][] = [
-    ["1. See the Day's Meals", "Each page starts with the foods for that day."],
-    ["2. Cook 2 Easy Recipes", "Clear, short steps written for busy moms."],
-    ["3. Shop Just for Today", "Each day ends with its own shopping checklist."],
+    ["1. Today's Menu", "See all daily meals clearly at the top."],
+    ["2. Ingredients + Easy Steps", "2 complete, mom-friendly recipes side by side."],
+    ["3. Today's Shopping List", "Check off just what you need for that day."],
   ];
-  const hcW = (CW - 18) / 3;
+  const hcW = (CW - 8) / 3;
   howCols.forEach(([title, desc], i) => {
-    const hx2 = M + 9 + i * (hcW + 2);
+    const hx2 = M + i * (hcW + 4);
+    setFill(WHITE);
+    setDraw(LINE);
+    doc.setLineWidth(0.22);
+    doc.roundedRect(hx2, y, hcW, 24, 2.8, 2.8, "FD");
+    setFill(i === 0 ? SAGE_DARK : i === 1 ? GOLD_BORDER : [168, 111, 84]);
+    doc.roundedRect(hx2, y, hcW, 2.2, 1, 1, "F");
     doc.setFont("helvetica", "bold");
-    doc.setFontSize(8.1);
-    setText(SAGE_DARK);
-    doc.text(title, hx2, y + 19);
+    doc.setFontSize(8.2);
+    setText(SAGE_DEEP);
+    doc.text(title, hx2 + hcW / 2, y + 10, { align: "center" });
     doc.setFont("helvetica", "normal");
-    doc.setFontSize(7.4);
+    doc.setFontSize(7.2);
     setText(MUTED);
-    doc.text(wrap(desc, hcW - 3), hx2, y + 24);
+    doc.text(wrap(desc, hcW - 10), hx2 + hcW / 2, y + 15.5, { align: "center" });
   });
 
   /* ------------------------------------------------------------------ */
-  /* PAGES 3–9: ONE LUXURY PAGE PER DAY (MEALS -> 2 RECIPES -> LIST)    */
+  /* PAGES 3–9: LUXURY EBOOK CHAPTER PER DAY                            */
   /* ------------------------------------------------------------------ */
   weekDayPlans.forEach((day) => {
     const pal = DAY_PALETTES[day.accent];
     doc.addPage();
-    drawChrome(`DAY ${day.dayNumber} · ${day.dayName.toUpperCase()}`, pal.tint);
+    drawChrome(`${day.chapterLabel}  ·  ${day.dayName}`, pal.tint);
 
-    let dy = 21;
+    let dy = 19.5;
 
-    // 1. Editorial Day Banner
+    // 1. Ebook Chapter Banner with Double Line Accent
     setFill(pal.dark);
-    doc.roundedRect(M, dy, CW, 21, 3.5, 3.5, "F");
+    doc.roundedRect(M, dy, CW, 21, 3.2, 3.2, "F");
+    setDraw([255, 255, 255]);
+    doc.setLineWidth(0.22);
+    doc.roundedRect(M + 1.8, dy + 1.8, CW - 3.6, 17.4, 2.4, 2.4, "S");
+
     doc.setFont("helvetica", "bold");
-    doc.setFontSize(7.4);
-    setText([238, 244, 238]);
-    doc.text(`DAY ${day.dayNumber} OF 7  ·  6+ MONTHS REAL FOOD`, M + 6, dy + 7);
+    doc.setFontSize(6.6);
+    setText([240, 232, 210]);
+    doc.text(`${day.chapterLabel.toUpperCase()}  ·  DAY ${day.dayNumber} OF 7`, M + 6, dy + 7.2);
     doc.setFont("times", "bold");
-    doc.setFontSize(19);
+    doc.setFontSize(17.5);
     setText(WHITE);
-    doc.text(`${day.dayName} — ${day.theme}`, M + 6, dy + 15.8);
+    doc.text(`${day.dayName} — ${day.theme}`, M + 6, dy + 15.5);
+
     if (day.fullDay) {
       setFill(GOLD_BG);
-      doc.roundedRect(PW - M - 26, dy + 6.5, 21, 7.5, 3.7, 3.7, "F");
+      doc.roundedRect(PW - M - 26, dy + 6.5, 20.5, 7.2, 3.6, 3.6, "F");
       doc.setFont("helvetica", "bold");
-      doc.setFontSize(6.2);
+      doc.setFontSize(5.8);
       setText(GOLD_TEXT);
-      doc.text("FULL DAY", PW - M - 15.5, dy + 11.4, { align: "center" });
+      doc.text("FULL DAY", PW - M - 15.75, dy + 11.2, { align: "center" });
     }
-    dy += 26;
+    dy += 25;
 
-    // 2. Day's Meals Strip (4 concise boxes)
-    const mbGap = 3.5;
+    // 2. Today's Meals Strip (4 concise boxes)
+    const mbGap = 3.2;
     const mbW = (CW - mbGap * 3) / 4;
-    const mbH = 22;
+    const mbH = 19;
     day.mealsOverview.forEach((m, i) => {
       const mx = M + i * (mbW + mbGap);
       setFill(m.status === "included" ? WHITE : m.status === "no-prep" ? CREAM : [245, 241, 233]);
@@ -443,190 +477,218 @@ export async function buildSalmonWeeklyPlannerPdf(): Promise<jsPDF> {
       doc.roundedRect(mx, dy, mbW, mbH, 2.2, 2.2, "FD");
 
       doc.setFont("helvetica", "bold");
-      doc.setFontSize(6.1);
+      doc.setFontSize(5.9);
       setText(pal.dark);
-      doc.text(m.slot.toUpperCase(), mx + 3, dy + 5.2);
+      doc.text(m.slot.toUpperCase(), mx + 2.8, dy + 4.8);
 
       doc.setFont("helvetica", m.status === "reserved" ? "italic" : "bold");
-      doc.setFontSize(7.1);
+      doc.setFontSize(6.8);
       setText(m.status === "reserved" ? MUTED : INK);
-      const tLines = wrap(m.title, mbW - 6);
+      const tLines = wrap(m.title, mbW - 5.5);
       tLines.slice(0, 2).forEach((ln, li) => {
-        doc.text(ln, mx + 3, dy + 10.2 + li * 3.4);
+        doc.text(ln, mx + 2.8, dy + 9.4 + li * 3.1);
       });
 
       if (m.note) {
         doc.setFont("helvetica", "normal");
-        doc.setFontSize(5.7);
+        doc.setFontSize(5.4);
         setText(m.status === "included" ? pal.pillText : MUTED);
-        doc.text(wrap(m.note, mbW - 6)[0], mx + 3, dy + mbH - 2.6);
+        doc.text(wrap(m.note, mbW - 5.5)[0], mx + 2.8, dy + mbH - 2.3);
       }
     });
-    dy += mbH + 7;
+    dy += mbH + 5.5;
 
-    // 3. Section Header: 2 Easy Recipes
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(8.8);
-    setText(pal.pillText);
-    doc.text(`HOW TO PREPARE  ·  2 EASY RECIPES FOR DAY ${day.dayNumber}`, M, dy);
-    setDraw(pal.soft);
-    doc.setLineWidth(0.35);
-    doc.line(M, dy + 2, PW - M, dy + 2);
-    dy += 6;
+    // Ornamental divider: Recipes section
+    drawEbookDivider(
+      dy,
+      `Day ${day.dayNumber} Recipes · Ingredients & Simple Steps`,
+      pal.soft,
+      pal.pillText,
+    );
+    dy += 4.2;
 
-    // Two generous recipe cards side by side (115 mm tall!)
-    const rcGap = 6;
+    // 3. Two FULL Recipe Cards (with Ingredients + Divider + Steps + Mom Tip)
+    const rcGap = 5.5;
     const rcW = (CW - rcGap) / 2;
-    const rcH = 122;
+    const rcH = 142;
 
     day.recipes.forEach((recipe, rIdx) => {
       const rx = M + rIdx * (rcW + rcGap);
       setFill(recipe.featured ? [255, 252, 244] : WHITE);
       setDraw(recipe.featured ? GOLD_BORDER : LINE);
       doc.setLineWidth(recipe.featured ? 0.55 : 0.25);
-      doc.roundedRect(rx, dy, rcW, rcH, 3.5, 3.5, "FD");
+      doc.roundedRect(rx, dy, rcW, rcH, 3.2, 3.2, "FD");
 
-      // Header tint inside recipe card
+      // Header band
       setFill(recipe.featured ? GOLD_BG : pal.tint);
-      doc.roundedRect(rx, dy, rcW, 24, 3.5, 3.5, "F");
+      doc.roundedRect(rx, dy, rcW, 21.5, 3.2, 3.2, "F");
       setFill(recipe.featured ? [255, 252, 244] : WHITE);
-      doc.rect(rx, dy + 20, rcW, 4.2, "F");
+      doc.rect(rx, dy + 18, rcW, 3.8, "F");
 
       doc.setFont("helvetica", "bold");
-      doc.setFontSize(6.5);
+      doc.setFontSize(5.9);
       setText(recipe.featured ? GOLD_TEXT : pal.dark);
-      doc.text(`${recipe.slot.toUpperCase()}  ·  ${recipe.tag.toUpperCase()}`, rx + 5, dy + 6.5);
+      doc.text(`${recipe.slot.toUpperCase()}  ·  ${recipe.tag.toUpperCase()}`, rx + 4.5, dy + 5.7);
       doc.setFont("helvetica", "normal");
       setText(MUTED);
-      doc.text(recipe.timeLabel, rx + rcW - 5, dy + 6.5, { align: "right" });
+      doc.text(`${recipe.timeLabel} · ${recipe.yieldLabel}`, rx + rcW - 4.5, dy + 5.7, {
+        align: "right",
+      });
 
       doc.setFont("times", "bold");
-      doc.setFontSize(13);
+      doc.setFontSize(12);
       setText(SAGE_DEEP);
-      const nameLines = wrap(recipe.recipeName, rcW - 10);
+      const nameLines = wrap(recipe.recipeName, rcW - 9);
       nameLines.slice(0, 2).forEach((ln, li) => {
-        doc.text(ln, rx + 5, dy + 13 + li * 5.2);
+        doc.text(ln, rx + 4.5, dy + 11.4 + li * 4.7);
       });
 
-      // Summary
-      let sy = dy + (nameLines.length > 1 ? 26.5 : 23.5);
+      let ry = dy + (nameLines.length > 1 ? 22.8 : 20.4);
+
+      // Summary italic line
       doc.setFont("helvetica", "italic");
-      doc.setFontSize(7.4);
+      doc.setFontSize(6.8);
       setText(MUTED);
-      const sumLines = wrap(recipe.summary, rcW - 10);
-      sumLines.slice(0, 2).forEach((ln) => {
-        doc.text(ln, rx + 5, sy);
-        sy += 3.7;
+      wrap(recipe.summary, rcW - 9).slice(0, 2).forEach((ln) => {
+        doc.text(ln, rx + 4.5, ry);
+        ry += 3.2;
       });
-      sy += 3;
+      ry += 2;
 
-      // Featured small photo strip inside Day 1 Salmon Soup card!
-      if (recipe.featured && soupPhoto) {
-        setFill(CREAM);
-        doc.roundedRect(rx + 5, sy - 1, rcW - 10, 22, 2.2, 2.2, "F");
-        drawFittedImage(doc, soupPhoto, rx + 6.5, sy, rcW - 13, 20);
-        sy += 24;
-      }
+      // INGREDIENTS BOX
+      const ingCount = recipe.ingredients.length;
+      const ingBoxH = 7.5 + ingCount * 3.85 + 1.5;
+      setFill(CREAM);
+      setDraw([233, 226, 213]);
+      doc.setLineWidth(0.2);
+      doc.roundedRect(rx + 4, ry, rcW - 8, ingBoxH, 2.2, 2.2, "FD");
+
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(6.3);
+      setText(recipe.featured ? GOLD_TEXT : pal.dark);
+      doc.text("INGREDIENTS", rx + 7, ry + 4.5);
+
+      let iy = ry + 8.6;
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(6.9);
+      setText(INK);
+      recipe.ingredients.forEach((ing) => {
+        setFill(recipe.featured ? GOLD_BORDER : pal.dark);
+        doc.circle(rx + 7.5, iy - 1, 0.75, "F");
+        doc.text(wrap(ing, rcW - 18)[0], rx + 10, iy);
+        iy += 3.85;
+      });
+
+      ry += ingBoxH + 3.5;
+
+      // Thin divider between Ingredients & How to Prepare
+      setDraw([228, 223, 212]);
+      doc.setLineWidth(0.22);
+      doc.line(rx + 4.5, ry, rx + rcW - 4.5, ry);
+      ry += 4.5;
+
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(6.4);
+      setText(recipe.featured ? GOLD_TEXT : pal.dark);
+      doc.text("HOW TO PREPARE", rx + 4.5, ry);
+      ry += 4.3;
 
       // Simple numbered steps
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(7);
-      setText(recipe.featured ? GOLD_TEXT : pal.dark);
-      doc.text("SIMPLE STEPS", rx + 5, sy);
-      sy += 4.5;
-
+      const maxBottom = dy + rcH - 16.5;
       recipe.steps.forEach((stepText, sIdx) => {
-        const sLines = wrap(stepText, rcW - 17);
-        const maxBottom = dy + rcH - 18;
-        if (sy > maxBottom) return;
+        if (ry > maxBottom) return;
+        const sLines = wrap(stepText, rcW - 16);
         setFill(recipe.featured ? GOLD_BORDER : pal.dark);
-        doc.circle(rx + 7.2, sy - 1.1, 2.3, "F");
+        doc.circle(rx + 6.9, ry - 1, 2.1, "F");
         doc.setFont("helvetica", "bold");
-        doc.setFontSize(6.5);
+        doc.setFontSize(6.2);
         setText(WHITE);
-        doc.text(String(sIdx + 1), rx + 7.2, sy - 0.1, { align: "center" });
+        doc.text(String(sIdx + 1), rx + 6.9, ry - 0.1, { align: "center" });
 
         doc.setFont("helvetica", "normal");
-        doc.setFontSize(7.4);
+        doc.setFontSize(7);
         setText(INK);
         sLines.forEach((ln) => {
-          if (sy <= maxBottom) {
-            doc.text(ln, rx + 11.5, sy);
-            sy += 3.55;
+          if (ry <= maxBottom) {
+            doc.text(ln, rx + 10.8, ry);
+            ry += 3.35;
           }
         });
-        sy += 2;
+        ry += 1.6;
       });
 
       // Mom tip box at bottom of card
       setFill(recipe.featured ? GOLD_BG : pal.tint);
-      doc.roundedRect(rx + 4, dy + rcH - 16, rcW - 8, 12.5, 2, 2, "F");
+      doc.roundedRect(rx + 3.8, dy + rcH - 14.5, rcW - 7.6, 11.2, 2, 2, "F");
       doc.setFont("helvetica", "bold");
-      doc.setFontSize(6.6);
+      doc.setFontSize(6.2);
       setText(recipe.featured ? GOLD_TEXT : pal.pillText);
-      doc.text("MOM TIP:", rx + 7, dy + rcH - 10.7);
+      doc.text("MOM TIP:", rx + 6.5, dy + rcH - 9.7);
       doc.setFont("helvetica", "normal");
-      doc.setFontSize(6.7);
+      doc.setFontSize(6.3);
       setText(INK);
-      doc.text(wrap(recipe.momTip, rcW - 24).slice(0, 2), rx + 19, dy + rcH - 10.7);
+      doc.text(wrap(recipe.momTip, rcW - 23).slice(0, 2), rx + 18, dy + rcH - 9.7);
     });
 
-    dy += rcH + 9;
+    dy += rcH + 5.5;
 
-    // 4. Shopping List Section DIRECTLY AFTER the 2 recipes
+    // Ornamental divider: Shopping List section
+    drawEbookDivider(dy, "Daily Shopping Checklist", pal.soft, pal.pillText);
+    dy += 3.8;
+
+    // 4. Shopping List DIRECTLY AFTER the 2 recipes
+    const listBoxH = 56;
     setFill(pal.tint);
     setDraw(pal.soft);
-    doc.setLineWidth(0.35);
-    const listBoxH = 66;
-    doc.roundedRect(M, dy, CW, listBoxH, 3.5, 3.5, "FD");
+    doc.setLineWidth(0.32);
+    doc.roundedRect(M, dy, CW, listBoxH, 3.2, 3.2, "FD");
 
     doc.setFont("helvetica", "bold");
-    doc.setFontSize(9.2);
+    doc.setFontSize(8.4);
     setText(pal.pillText);
-    doc.text(day.shoppingTitle.toUpperCase(), M + 6, dy + 8.5);
+    doc.text(day.shoppingTitle.toUpperCase(), M + 5.5, dy + 6.8);
     doc.setFont("helvetica", "normal");
-    doc.setFontSize(7);
+    doc.setFontSize(6.7);
     setText(MUTED);
-    doc.text(`${day.shoppingItems.length} items for today's 2 recipes`, PW - M - 6, dy + 8.5, {
+    doc.text(`${day.shoppingItems.length} items for today's 2 recipes`, PW - M - 5.5, dy + 6.8, {
       align: "right",
     });
     setDraw(pal.soft);
-    doc.line(M + 6, dy + 11, PW - M - 6, dy + 11);
+    doc.line(M + 5.5, dy + 9, PW - M - 5.5, dy + 9);
 
-    // Two crisp columns of checkboxes
-    const itemColW = (CW - 18) / 2;
+    const itemColW = (CW - 16) / 2;
     day.shoppingItems.forEach((item, idx) => {
       const col = idx % 2;
       const row = Math.floor(idx / 2);
-      const ix = M + 6 + col * (itemColW + 6);
-      const iy = dy + 18 + row * 7.6;
-      if (iy > dy + listBoxH - 10) return;
+      const ix = M + 5.5 + col * (itemColW + 5);
+      const iy = dy + 15 + row * 6.8;
+      if (iy > dy + listBoxH - 9) return;
 
       setFill(WHITE);
       setDraw(pal.soft);
-      doc.setLineWidth(0.22);
-      doc.roundedRect(ix, iy - 3.6, itemColW, 6.2, 1.4, 1.4, "FD");
+      doc.setLineWidth(0.2);
+      doc.roundedRect(ix, iy - 3.3, itemColW, 5.6, 1.3, 1.3, "FD");
 
       setDraw(pal.dark);
       doc.setLineWidth(0.25);
-      doc.roundedRect(ix + 2, iy - 2.1, 2.9, 2.9, 0.5, 0.5, "S");
+      doc.roundedRect(ix + 1.8, iy - 1.9, 2.7, 2.7, 0.5, 0.5, "S");
 
       doc.setFont("helvetica", "normal");
-      doc.setFontSize(7.5);
+      doc.setFontSize(7.1);
       setText(INK);
-      doc.text(wrap(item, itemColW - 8)[0], ix + 6.8, iy + 0.3);
+      doc.text(wrap(item, itemColW - 7.5)[0], ix + 6.2, iy + 0.35);
     });
 
     if (day.otherMealsNote) {
       doc.setFont("helvetica", "italic");
-      doc.setFontSize(6.9);
+      doc.setFontSize(6.6);
       setText(MUTED);
-      doc.text(wrap(day.otherMealsNote, CW - 14)[0], M + 6, dy + listBoxH - 4.5);
+      doc.text(wrap(day.otherMealsNote, CW - 12)[0], M + 5.5, dy + listBoxH - 3.5);
     }
   });
 
   /* ------------------------------------------------------------------ */
-  /* PAGE 10: ELEGANT CLOSING PAGE & APP INVITATION                     */
+  /* PAGE 10: ELEGANT CLOSING PAGE                                      */
   /* ------------------------------------------------------------------ */
   doc.addPage();
   setFill(SAGE_DEEP);
@@ -655,7 +717,7 @@ export async function buildSalmonWeeklyPlannerPdf(): Promise<jsPDF> {
   doc.setFont("helvetica", "normal");
   doc.setFontSize(10);
   setText([212, 224, 214]);
-  doc.text("You now have Day 1 to Day 7 in your hands. Whenever you want", PW / 2, 75, {
+  doc.text("You now have all 7 chapters in your hands. Whenever you want", PW / 2, 75, {
     align: "center",
   });
   doc.text("every single meal, Weeks 2–12, and 250+ recipes, come join us inside BabyBites.", PW / 2, 81, {
@@ -696,5 +758,5 @@ export async function buildSalmonWeeklyPlannerPdf(): Promise<jsPDF> {
 
 export async function downloadSalmonWeeklyPlannerPdf() {
   const doc = await buildSalmonWeeklyPlannerPdf();
-  doc.save("BabyBites-Week1-Day-by-Day-Meal-Planner.pdf");
+  doc.save("BabyBites-Week1-eBook-Meal-Planner.pdf");
 }
