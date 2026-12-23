@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import salmonSpinachQuinoaImg from "@/assets/recipe-salmon-spinach-quinoa-soup.jpg";
+import salmonSpinachQuinoaImg from "@/assets/recipe-salmon-spinach-quinoa-soup.webp";
 import babybitesAppShowcaseImg from "@/assets/babybites-app-showcase.jpg";
 import WeeklyMealPlannerTab from "@/components/WeeklyMealPlannerTab";
 import { BABYBITES_JOIN_URL } from "@/data/salmonWeeklyPlan";

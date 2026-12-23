@@ -1,5 +1,5 @@
 import { jsPDF } from "jspdf";
-import heroSoupImg from "@/assets/recipe-salmon-spinach-quinoa-soup.jpg";
+import heroSoupImg from "@/assets/recipe-salmon-spinach-quinoa-soup.webp";
 import appShowcaseImg from "@/assets/babybites-app-showcase.jpg";
 import {
   BABYBITES_JOIN_URL,
