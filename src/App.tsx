@@ -10,6 +10,7 @@ import SweetPotatoMiniPizzas from "./pages/SweetPotatoMiniPizzas";
 import BakedCodFingers from "./pages/BakedCodFingers";
 import CreamySalmonSoup from "./pages/CreamySalmonSoup";
 import PumpkinRicottaPancakes from "./pages/PumpkinRicottaPancakes";
+import SalmonSpinachQuinoaSoup from "./pages/SalmonSpinachQuinoaSoup";
 
 const queryClient = new QueryClient();
 
@@ -20,7 +21,13 @@ const App = () => (
       <Sonner />
       <BrowserRouter>
         <Routes>
-          <Route path="/" element={<PumpkinRicottaPancakes />} />
+          <Route path="/" element={<SalmonSpinachQuinoaSoup />} />
+          <Route path="/salmon-spinach-quinoa-soup" element={<SalmonSpinachQuinoaSoup />} />
+          <Route path="/salmon-spinach-quinoa-soup/*" element={<SalmonSpinachQuinoaSoup />} />
+          <Route path="/meal-planner" element={<SalmonSpinachQuinoaSoup initialTab="planner" />} />
+          <Route path="/meal-planner/*" element={<SalmonSpinachQuinoaSoup initialTab="planner" />} />
+          <Route path="/weekly-meal-plan" element={<SalmonSpinachQuinoaSoup initialTab="planner" />} />
+          <Route path="/weekly-meal-plan/*" element={<SalmonSpinachQuinoaSoup initialTab="planner" />} />
           <Route path="/pumpkin-ricotta-pancakes" element={<PumpkinRicottaPancakes />} />
           <Route path="/pumpkin-ricotta-pancakes/*" element={<PumpkinRicottaPancakes />} />
           <Route path="/pumpkin-pancakes" element={<PumpkinRicottaPancakes />} />
@@ -51,7 +58,7 @@ const App = () => (
           <Route path="/baked-zucchini-egg-cheese-bars" element={<ZucchiniBars />} />
           <Route path="/broccoli-tots" element={<Index />} />
           {/* Default fallback: always render the main recipe page */}
-          <Route path="*" element={<PumpkinRicottaPancakes />} />
+          <Route path="*" element={<SalmonSpinachQuinoaSoup />} />
         </Routes>
       </BrowserRouter>
     </TooltipProvider>
