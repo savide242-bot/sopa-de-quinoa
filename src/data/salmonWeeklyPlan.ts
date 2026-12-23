@@ -17,55 +17,44 @@ export interface PlannerRow {
   snack: MealCell;
 }
 
-export interface RecipeShoppingGroup {
+export interface SimpleRecipe {
   id: string;
-  dayMeal: string;
-  recipeName: string;
-  category: string;
-  items: string[];
-  bonusHint?: string;
-}
-
-export interface AisleShoppingGroup {
-  aisle: string;
-  items: string[];
-}
-
-export interface PrepRecipeEntry {
-  id: string;
-  dayLabel: string;
-  mealLabel: string;
-  recipeName: string;
-  age: string;
-  prepTime: string;
-  cookTime: string;
-  textureNote: string;
-  featured?: boolean;
-  isReheat?: boolean;
-  summary: string;
-  ingredients: string[];
-  steps: { title: string; detail: string }[];
-  servingTip: string;
-  storageTip: string;
-}
-
-export interface ReservedTeaser {
-  dayLabel: string;
   slot: string;
-  hint: string;
+  tag: string;
+  recipeName: string;
+  timeLabel: string;
+  featured?: boolean;
+  summary: string;
+  steps: string[];
+  momTip: string;
 }
 
-// 100% 6+ Months real food: pancakes, nourishing soups, soft BLW finger foods & family-style bites
-// 2 FULL days (Monday & Tuesday — all 4 meals open)
-// Wed & Thu: 3 meals open, 1 reserved
-// Fri, Sat & Sun: 2 meals open, 2 reserved
-// Total: 20 of 28 slots openly available
+export interface DayPlanSection {
+  dayNumber: number;
+  dayName: string;
+  theme: string;
+  accent: "sage" | "terracotta" | "sky";
+  fullDay?: boolean;
+  mealsOverview: {
+    slot: string;
+    title: string;
+    status: "included" | "no-prep" | "reserved";
+    note?: string;
+  }[];
+  recipes: [SimpleRecipe, SimpleRecipe]; // Always exactly 2 recipes per day with easy step-by-step
+  shoppingTitle: string;
+  shoppingItems: string[];
+  otherMealsNote?: string;
+}
+
+// 100% 6+ Months real food: pancakes, soups, BLW finger foods & family-style bites
+// Overview table: 2 FULL days (Mon & Tue), 3 meals on Wed & Thu, 2 meals on Fri–Sun
 export const weeklyPlanRows: PlannerRow[] = [
   {
     day: "Monday",
     shortDay: "Day 1",
     fullDay: true,
-    breakfast: { title: "Banana Oat Mini Pancakes", sublabel: "Pancakes" },
+    breakfast: { title: "Banana Oat Mini Pancakes", sublabel: "Recipe Inside" },
     lunch: {
       title: "Salmon, Spinach & Quinoa Soup",
       highlight: true,
@@ -78,19 +67,19 @@ export const weeklyPlanRows: PlannerRow[] = [
     day: "Tuesday",
     shortDay: "Day 2",
     fullDay: true,
-    breakfast: { title: "Egg & Spinach Mini Muffins", sublabel: "Finger Food" },
-    lunch: { title: "Avocado Toast Strips", sublabel: "Finger Food" },
+    breakfast: { title: "Egg & Spinach Mini Muffins", sublabel: "Recipe Inside" },
+    lunch: { title: "Avocado Toast Strips", sublabel: "Recipe Inside" },
     dinner: {
       title: "Salmon, Spinach & Quinoa Soup",
-      sublabel: "Soup Leftover",
+      sublabel: "Leftover",
     },
     snack: { title: "Greek Yogurt & Soft Pear", sublabel: "Snack" },
   },
   {
     day: "Wednesday",
     shortDay: "Day 3",
-    breakfast: { title: "Pumpkin & Ricotta Pancakes", sublabel: "Pancakes" },
-    lunch: { title: "Roasted Sweet Potato Wedges", sublabel: "Finger Food" },
+    breakfast: { title: "Pumpkin & Ricotta Pancakes", sublabel: "Recipe Inside" },
+    lunch: { title: "Roasted Sweet Potato Wedges", sublabel: "Recipe Inside" },
     dinner: {
       title: "Salmon, Spinach & Quinoa Soup",
       sublabel: "Freezer Cube",
@@ -100,596 +89,431 @@ export const weeklyPlanRows: PlannerRow[] = [
   {
     day: "Thursday",
     shortDay: "Day 4",
-    breakfast: { title: "Scrambled Egg Strips & Berry", sublabel: "Finger Food" },
-    lunch: { title: "Creamy Lentil & Carrot Soup", sublabel: "Soup" },
+    breakfast: { title: "Scrambled Egg Strips & Berry", sublabel: "Recipe Inside" },
+    lunch: { title: "Creamy Lentil & Carrot Soup", sublabel: "Recipe Inside" },
     dinner: { title: "Soft Zucchini & Cheese Fingers", sublabel: "Finger Food" },
     snack: { title: "In BabyBites", reserved: true },
   },
   {
     day: "Friday",
     shortDay: "Day 5",
-    breakfast: { title: "Spinach & Banana Pancakes", sublabel: "Pancakes" },
-    lunch: { title: "Baked Soft Cod Fingers", sublabel: "Finger Food" },
+    breakfast: { title: "Spinach & Banana Pancakes", sublabel: "Recipe Inside" },
+    lunch: { title: "Baked Soft Cod Fingers", sublabel: "Recipe Inside" },
     dinner: { title: "In BabyBites", reserved: true },
     snack: { title: "In BabyBites", reserved: true },
   },
   {
     day: "Saturday",
     shortDay: "Day 6",
-    breakfast: { title: "Banana Oat Mini Pancakes", sublabel: "Pancakes" },
-    lunch: { title: "Turkey & Veggie Mini Meatballs", sublabel: "Finger Food" },
+    breakfast: { title: "Banana Oat Mini Pancakes", sublabel: "Recipe Inside" },
+    lunch: { title: "Turkey & Veggie Mini Meatballs", sublabel: "Recipe Inside" },
     dinner: { title: "In BabyBites", reserved: true },
     snack: { title: "In BabyBites", reserved: true },
   },
   {
     day: "Sunday",
     shortDay: "Day 7",
-    breakfast: { title: "Oat & Blueberry Waffles", sublabel: "Finger Food" },
-    lunch: { title: "Soft Penne with Tomato-Lentil", sublabel: "Real Meal" },
+    breakfast: { title: "Oat & Blueberry Waffles", sublabel: "Recipe Inside" },
+    lunch: { title: "Soft Penne with Tomato-Lentil", sublabel: "Recipe Inside" },
     dinner: { title: "In BabyBites", reserved: true },
     snack: { title: "In BabyBites", reserved: true },
   },
 ];
 
-export const shoppingByRecipe: RecipeShoppingGroup[] = [
+// Clean Day-by-Day Flow: Meals of the Day -> How to Make 2 Recipes -> Shopping List for Day X
+export const weekDayPlans: DayPlanSection[] = [
   {
-    id: "shop-salmon-soup",
-    dayMeal: "Mon Lunch • Tue & Wed Dinner",
-    recipeName: "Salmon, Spinach & Quinoa Soup",
-    category: "Featured Soup",
-    items: [
-      "150 g (5 oz) skinless wild salmon fillet",
-      "1 cup fresh organic baby spinach leaves",
+    dayNumber: 1,
+    dayName: "Monday",
+    theme: "Gentle Start & Omega-3 Hero Soup",
+    accent: "sage",
+    fullDay: true,
+    mealsOverview: [
+      { slot: "Breakfast", title: "Banana Oat Mini Pancakes", status: "included", note: "Prep below" },
+      { slot: "Lunch", title: "Salmon, Spinach & Quinoa Soup", status: "included", note: "Hero recipe below" },
+      { slot: "Dinner", title: "Soft Broccoli & Cheddar Tots", status: "no-prep", note: "Full recipe in BabyBites" },
+      { slot: "Snack", title: "Steamed Soft Apple Spears", status: "no-prep", note: "Full guide in BabyBites" },
+    ],
+    recipes: [
+      {
+        id: "d1-breakfast",
+        slot: "Breakfast",
+        tag: "Pancakes • 6+ Months",
+        recipeName: "Banana Oat Mini Pancakes",
+        timeLabel: "12 min total",
+        summary: "Soft, naturally sweet 3-ingredient mini pancakes that squish easily on tender gums.",
+        steps: [
+          "Mash 1 ripe banana in a bowl until smooth and creamy.",
+          "Mix in 1 egg and 1/3 cup ground oats (plus a tiny pinch of cinnamon).",
+          "Warm a lightly buttered non-stick pan on low heat. Spoon in small mini rounds.",
+          "Cook 2 minutes per side until soft and lightly golden. Cool before serving.",
+        ],
+        momTip: "Press one pancake gently between two fingers—it should squish softly with zero hard edges.",
+      },
+      {
+        id: "d1-lunch",
+        slot: "Lunch",
+        tag: "Featured Soup • 6+ Months",
+        recipeName: "Salmon, Spinach & Quinoa Soup",
+        timeLabel: "28 min total",
+        featured: true,
+        summary: "Brain-boosting wild salmon, iron-rich baby spinach, and soft quinoa in a cozy creamy bowl.",
+        steps: [
+          "Rinse 1/4 cup quinoa well under cool water. Check 150 g salmon with your fingers to make sure zero bones remain, then cut into cubes.",
+          "Warm 1 tbsp olive oil in a small pot, add quinoa and 1.5 cups no-salt broth, cover, and simmer 12 minutes until soft.",
+          "Add salmon cubes and cook covered 4–5 minutes until flaky pink. Stir in 1 cup chopped baby spinach for the last 2 minutes.",
+          "Turn off the heat, pour in 1/3 cup coconut or whole milk, and blend smooth (6m) or pulse lightly (9m+). Cool to lukewarm.",
+        ],
+        momTip: "Save extra portions for Tuesday dinner (fridge) and Wednesday dinner (freezer cube)!",
+      },
+    ],
+    shoppingTitle: "Shopping List for Day 1 Recipes",
+    shoppingItems: [
+      "1 ripe spotted banana",
+      "1 large egg",
+      "1/3 cup rolled oats (ground into oat flour)",
+      "Pinch of cinnamon & 1 tsp unsalted butter",
+      "150 g skinless wild salmon fillet (bone-checked)",
+      "1 cup fresh baby spinach leaves",
       "1/4 cup white or tri-color quinoa",
-      "1.5 cups no-salt-added vegetable broth",
+      "1.5 cups no-salt vegetable broth",
       "1/3 cup full-fat coconut milk or whole milk",
-      "1 tbsp extra virgin olive oil & pinch of dill",
+      "1 tbsp extra virgin olive oil",
     ],
+    otherMealsNote: "Dinner (Broccoli & Cheddar Tots) and Snack (Steamed Apple Spears) step-by-step guides are available inside BabyBites.",
   },
   {
-    id: "shop-mon-meals",
-    dayMeal: "Day 1 • Pancakes, Tots & Snack",
-    recipeName: "Monday Essentials",
-    category: "Full Day Ready",
-    items: [
-      "2 ripe bananas (pancakes & Friday batch)",
-      "1 cup rolled oats (blended into oat flour)",
-      "1 cup fresh broccoli florets & 1/3 cup mild cheddar",
-      "1 egg & 3 tbsp breadcrumbs (for soft tots)",
-      "1 sweet red apple (steamed into soft spears)",
+    dayNumber: 2,
+    dayName: "Tuesday",
+    theme: "Easy Handhelds & Leftover Relief",
+    accent: "terracotta",
+    fullDay: true,
+    mealsOverview: [
+      { slot: "Breakfast", title: "Egg & Spinach Mini Muffins", status: "included", note: "Prep below" },
+      { slot: "Lunch", title: "Avocado Toast Strips", status: "included", note: "Prep below" },
+      { slot: "Dinner", title: "Salmon, Spinach & Quinoa Soup", status: "no-prep", note: "Reheat Monday's batch" },
+      { slot: "Snack", title: "Greek Yogurt & Soft Pear Spears", status: "no-prep", note: "Full guide in BabyBites" },
     ],
-    bonusHint: "Includes safe 6m+ two-finger BLW cutting guide inside BabyBites.",
+    recipes: [
+      {
+        id: "d2-breakfast",
+        slot: "Breakfast",
+        tag: "Finger Food • 6+ Months",
+        recipeName: "Egg & Spinach Mini Muffins",
+        timeLabel: "20 min total",
+        summary: "Fluffy, protein-rich egg bites with finely chopped greens made for tiny hands.",
+        steps: [
+          "Heat your oven to 180°C (350°F) and lightly grease silicone mini muffin cups.",
+          "Whisk 2 eggs with 2 tbsp whole milk in a bowl.",
+          "Stir in 1/4 cup finely chopped baby spinach and 2 tbsp grated mild cheddar.",
+          "Pour into cups and bake 13–15 minutes until puffed and softly set. Cool and slice in half.",
+        ],
+        momTip: "Make a double batch—these freeze easily and warm up in 20 seconds on busy mornings!",
+      },
+      {
+        id: "d2-lunch",
+        slot: "Lunch",
+        tag: "Finger Food • 6+ Months",
+        recipeName: "Avocado Toast Strips",
+        timeLabel: "6 min total",
+        summary: "Creamy healthy fats on easy-to-grip toast strips—zero stove time required.",
+        steps: [
+          "Lightly toast 1 slice of whole-grain bread until just slightly firm (not hard or crunchy).",
+          "Slice the toast into wide strips about the width of two adult fingers.",
+          "Mash 1/2 ripe avocado with a fork until smooth and spread a thin layer on each strip.",
+          "Optional: sprinkle a tiny pinch of hemp hearts on top so the strips are less slippery.",
+        ],
+        momTip: "Hand baby one strip at a time so they can explore and chew calmly at their own pace.",
+      },
+    ],
+    shoppingTitle: "Shopping List for Day 2 Recipes",
+    shoppingItems: [
+      "2 large eggs",
+      "2 tbsp whole milk",
+      "1/4 cup fresh baby spinach",
+      "2 tbsp finely grated low-sodium mild cheddar",
+      "1 slice whole-grain toast bread",
+      "1/2 ripe Hass avocado",
+      "Optional: pinch of hemp hearts",
+    ],
+    otherMealsNote: "Dinner simply reheats your chilled Monday Salmon Soup (3 min on low heat). Snack guide is inside BabyBites.",
   },
   {
-    id: "shop-tue-meals",
-    dayMeal: "Day 2 • Muffins, Toast & Snack",
-    recipeName: "Tuesday Essentials",
-    category: "Full Day Ready",
-    items: [
-      "3 pasture-raised eggs (mini muffins & Thu strips)",
-      "1/2 cup baby spinach (shared from salmon soup)",
-      "1 slice whole-grain bread & 1/2 ripe avocado",
-      "3 tbsp plain whole-milk Greek yogurt & 1 ripe pear",
+    dayNumber: 3,
+    dayName: "Wednesday",
+    theme: "Golden Pancakes & Cozy Wedges",
+    accent: "sky",
+    mealsOverview: [
+      { slot: "Breakfast", title: "Pumpkin & Ricotta Mini Pancakes", status: "included", note: "Prep below" },
+      { slot: "Lunch", title: "Roasted Soft Sweet Potato Wedges", status: "included", note: "Prep below" },
+      { slot: "Dinner", title: "Salmon, Spinach & Quinoa Soup", status: "no-prep", note: "From freezer cube" },
+      { slot: "Snack", title: "Reserved in BabyBites", status: "reserved" },
     ],
-    bonusHint: "Allergen exposure logs & dairy-free swaps inside BabyBites.",
+    recipes: [
+      {
+        id: "d3-breakfast",
+        slot: "Breakfast",
+        tag: "Pancakes • 6+ Months",
+        recipeName: "Pumpkin & Ricotta Mini Pancakes",
+        timeLabel: "15 min total",
+        summary: "Extra-moist, pillowy pancakes packed with Vitamin A from pumpkin and calcium from ricotta.",
+        steps: [
+          "In one bowl, whisk together 1/2 cup pumpkin puree, 1/2 cup ricotta cheese, and 1 egg until smooth.",
+          "Stir in 1/3 cup oat flour, 1/2 tsp baking powder, and a pinch of cinnamon until just combined.",
+          "Spoon small 2-inch rounds onto a lightly buttered pan over medium-low heat.",
+          "Cook 2–3 minutes until tiny bubbles show, flip gently, and cook 2 minutes more. Cool to warm.",
+        ],
+        momTip: "Keep the heat on medium-low so the inside stays fluffy without browning too fast.",
+      },
+      {
+        id: "d3-lunch",
+        slot: "Lunch",
+        tag: "Finger Food • 6+ Months",
+        recipeName: "Roasted Soft Sweet Potato Wedges",
+        timeLabel: "30 min total",
+        summary: "Naturally sweet oven-roasted spears—one of the very best beginner BLW finger foods.",
+        steps: [
+          "Heat oven to 200°C (400°F). Peel 1 medium sweet potato and cut into thick finger-width wedges.",
+          "Toss wedges with 1 tbsp extra virgin olive oil and a tiny pinch of dried thyme.",
+          "Spread in a single layer on a parchment-lined tray without overlapping.",
+          "Roast 22–25 minutes, flipping halfway, until a fork glides straight through. Cool well.",
+        ],
+        momTip: "Wedges should bend and mash effortlessly between your thumb and forefinger before serving.",
+      },
+    ],
+    shoppingTitle: "Shopping List for Day 3 Recipes",
+    shoppingItems: [
+      "1/2 cup pure unsweetened pumpkin puree",
+      "1/2 cup whole-milk ricotta cheese",
+      "1 large egg",
+      "1/3 cup oat flour",
+      "1/2 tsp aluminum-free baking powder",
+      "Pinch of cinnamon & dried thyme",
+      "1 medium sweet potato",
+      "1 tbsp extra virgin olive oil",
+    ],
+    otherMealsNote: "Dinner uses a frozen cube of Monday's Salmon Soup. Wednesday snack recipe is waiting inside BabyBites.",
   },
   {
-    id: "shop-midweek",
-    dayMeal: "Days 3–4 • Pancakes, Soup & Fingers",
-    recipeName: "Wednesday & Thursday",
-    category: "Real Variety",
-    items: [
-      "1/2 cup pure pumpkin puree & 1/2 cup ricotta cheese",
-      "1 medium sweet potato & 1 medium zucchini",
-      "1/4 cup red lentils & 1 medium carrot",
-      "Small handful fresh blueberries (for Thu plate)",
+    dayNumber: 4,
+    dayName: "Thursday",
+    theme: "Iron-Rich Soup & Morning Protein",
+    accent: "sage",
+    mealsOverview: [
+      { slot: "Breakfast", title: "Soft Scrambled Egg Strips & Berry", status: "included", note: "Prep below" },
+      { slot: "Lunch", title: "Creamy Lentil & Carrot Soup", status: "included", note: "Prep below" },
+      { slot: "Dinner", title: "Soft Zucchini & Cheese Fingers", status: "no-prep", note: "Full recipe in BabyBites" },
+      { slot: "Snack", title: "Reserved in BabyBites", status: "reserved" },
     ],
+    recipes: [
+      {
+        id: "d4-breakfast",
+        slot: "Breakfast",
+        tag: "Finger Food • 6+ Months",
+        recipeName: "Soft Scrambled Egg Strips & Berries",
+        timeLabel: "7 min total",
+        summary: "Quick omelette-style strips that are much easier for 6-month-old hands to grab than tiny crumbles.",
+        steps: [
+          "Whisk 1 egg with 1 tbsp whole milk in a tiny cup.",
+          "Pour into a warm non-stick pan greased with butter, spreading it into a thin flat pancake.",
+          "Cook gently on low heat 2 minutes until fully set, slide onto a plate, and cut into wide strips.",
+          "Serve with a small handful of fresh blueberries thoroughly flattened/squished between your fingers.",
+        ],
+        momTip: "Always squish round berries flat for babies 6–9 months so they are safe and easy to gum.",
+      },
+      {
+        id: "d4-lunch",
+        slot: "Lunch",
+        tag: "Soup • 6+ Months",
+        recipeName: "Creamy Lentil & Carrot Soup",
+        timeLabel: "24 min total",
+        summary: "A velvety bright-orange soup rich in plant iron, gentle fiber, and natural sweetness.",
+        steps: [
+          "Rinse 1/4 cup red lentils in a strainer. Peel and chop 1 medium carrot into small slices.",
+          "Simmer lentils, carrot, and 1 cup no-salt broth together covered for 15–18 minutes until soft.",
+          "Remove from heat and add 1 tbsp olive oil plus 2 tbsp full-fat coconut milk.",
+          "Blend until thick and velvety so it clings nicely to a soft baby spoon. Cool before serving.",
+        ],
+        momTip: "Pair with a vitamin C food (like squished berries or orange slices) to boost iron absorption.",
+      },
+    ],
+    shoppingTitle: "Shopping List for Day 4 Recipes",
+    shoppingItems: [
+      "1 large egg & 1 tbsp whole milk",
+      "1 tsp unsalted butter",
+      "Small handful fresh blueberries",
+      "1/4 cup dried red lentils",
+      "1 medium carrot",
+      "1 cup no-salt vegetable broth",
+      "1 tbsp extra virgin olive oil",
+      "2 tbsp full-fat coconut milk",
+    ],
+    otherMealsNote: "Dinner (Zucchini & Cheese Fingers) and Thursday's snack recipe are unlocked inside BabyBites.",
   },
   {
-    id: "shop-weekend",
-    dayMeal: "Days 5–7 • Cod, Meatballs & Pasta",
-    recipeName: "Weekend Family-Style Meals",
-    category: "6+ Months BLW",
-    items: [
-      "150 g skinless cod fillet (baked fingers)",
-      "150 g ground turkey & grated carrot/zucchini",
-      "1/2 cup large penne pasta (rigatoni or fusilli)",
-      "1/2 cup no-salt crushed tomato sauce",
+    dayNumber: 5,
+    dayName: "Friday",
+    theme: "Green Pancakes & Flaky White Fish",
+    accent: "terracotta",
+    mealsOverview: [
+      { slot: "Breakfast", title: "Spinach & Banana Mini Pancakes", status: "included", note: "Prep below" },
+      { slot: "Lunch", title: "Baked Soft Cod Fingers", status: "included", note: "Prep below" },
+      { slot: "Dinner", title: "Reserved in BabyBites", status: "reserved" },
+      { slot: "Snack", title: "Reserved in BabyBites", status: "reserved" },
     ],
-    bonusHint: "Plus 8 reserved dinner/snack picks & Weeks 2–12 inside BabyBites.",
-  },
-];
-
-export const aisleShoppingList: AisleShoppingGroup[] = [
-  {
-    aisle: "Vegetables & Fresh Herbs",
-    items: [
-      "Organic baby spinach (2 cups total)",
-      "Broccoli florets (1 cup fresh)",
-      "Sweet potato (1 medium)",
-      "Carrots (2 medium)",
-      "Zucchini (1 medium)",
-      "Fresh dill & Ceylon cinnamon",
-    ],
-  },
-  {
-    aisle: "Fresh Fruits",
-    items: [
-      "Ripe spotted bananas (2–3)",
-      "Sweet red apple (1)",
-      "Ripe Bartlett pear (1)",
-      "Hass avocado (1/2 ripe)",
-      "Fresh blueberries (small handful)",
-    ],
-  },
-  {
-    aisle: "Proteins, Fish & Meat",
-    items: [
-      "Wild skinless salmon fillet (150 g)",
-      "Skinless cod fillet (150 g)",
-      "Lean ground turkey (150 g)",
-      "Pasture-raised eggs (6 large)",
-      "Dried red lentils (1/4 cup)",
-    ],
-  },
-  {
-    aisle: "Dairy & Creamy Bases",
-    items: [
-      "Whole-milk ricotta cheese (1/2 cup)",
-      "Low-sodium shredded cheddar (1/2 cup)",
-      "Plain whole-milk Greek yogurt (3 tbsp)",
-      "Full-fat coconut milk or whole milk",
-    ],
-  },
-  {
-    aisle: "Grains, Pasta & Pantry",
-    items: [
-      "Quinoa (1/4 cup) & rolled oats (1.5 cups)",
-      "Whole-grain toast bread (1–2 slices)",
-      "Large penne or fusilli pasta (1/2 cup)",
-      "No-salt veggie broth & crushed tomatoes",
-      "Pure pumpkin puree (1/2 cup)",
-      "Extra virgin olive oil & soft breadcrumbs",
-    ],
-  },
-];
-
-// Full real-food 6+ month recipes: Day 1 (all 4 meals), Day 2 (all 4 meals) + Days 3–7 highlights
-export const dailyPreparations: PrepRecipeEntry[] = [
-  // ---- DAY 1 (ALL 4 MEALS) ----
-  {
-    id: "mon-breakfast",
-    dayLabel: "Day 1 • Monday",
-    mealLabel: "Breakfast • Pancakes",
-    recipeName: "Banana Oat Mini Pancakes",
-    age: "6+ Months",
-    prepTime: "4 min",
-    cookTime: "8 min",
-    textureNote: "Pillowy soft mini rounds easy for palmar grasp",
-    summary:
-      "Naturally sweet, egg-and-oat mini pancakes with zero added sugar—tender enough for toothless gums and ideal for little hands.",
-    ingredients: [
-      "1 ripe spotted banana, mashed smooth",
-      "1 large pasture-raised egg",
-      "1/3 cup rolled oats (ground fine into flour)",
-      "Pinch of Ceylon cinnamon & 1 tsp unsalted butter",
-    ],
-    steps: [
+    recipes: [
       {
-        title: "Whisk the Batter",
-        detail:
-          "Mash the banana until smooth, whisk in the egg, then fold in oat flour and cinnamon until glossy with no dry streaks.",
+        id: "d5-breakfast",
+        slot: "Breakfast",
+        tag: "Pancakes • 6+ Months",
+        recipeName: "Spinach & Banana Mini Pancakes",
+        timeLabel: "12 min total",
+        summary: "Fun bright-green morning pancakes that taste sweet like banana while sneaking in tender greens.",
+        steps: [
+          "Blend 1 ripe banana, 1/2 cup baby spinach, 1 egg, and 1/3 cup rolled oats until smooth and green.",
+          "Let the batter sit 2 minutes to thicken gently.",
+          "Drop small mini circles onto a warm buttered non-stick skillet over medium-low heat.",
+          "Cook 2 minutes per side until lightly golden and soft all the way through. Cool well.",
+        ],
+        momTip: "Kids call these 'dinosaur pancakes'—an effortless way to make leafy greens exciting!",
       },
       {
-        title: "Cook Low & Slow",
-        detail:
-          "Warm butter in a non-stick skillet over medium-low heat. Drop 1.5 tbsp batter per mini pancake and cook 2 minutes per side until lightly golden and puffed.",
-      },
-      {
-        title: "Cool & Serve Whole",
-        detail: "Cool to lukewarm. Offer whole mini rounds or two wide strips for easy 6m+ scooping.",
+        id: "d5-lunch",
+        slot: "Lunch",
+        tag: "Finger Food • 6+ Months",
+        recipeName: "Baked Soft Cod Fingers",
+        timeLabel: "22 min total",
+        summary: "Mild, tender white fish fingers in a soft oat coat that flake apart effortlessly in baby's mouth.",
+        steps: [
+          "Heat oven to 190°C (375°F). Check 150 g skinless cod for bones and slice into thick finger-width strips.",
+          "Dip each fish strip into 1 beaten egg, then press lightly into 1/3 cup ground oats (with a pinch of mild paprika).",
+          "Lay strips on a parchment-lined tray and drizzle lightly with olive oil.",
+          "Bake 12–14 minutes until white, opaque, and easily flaky with a fork. Cool before serving.",
+        ],
+        momTip: "White fish is mild and soft—a great second seafood exposure after Monday's salmon.",
       },
     ],
-    servingTip: "Always run the squish test—pancakes should compress softly between two fingers.",
-    storageTip: "Refrigerate up to 3 days or freeze between parchment squares up to 3 months.",
+    shoppingTitle: "Shopping List for Day 5 Recipes",
+    shoppingItems: [
+      "1 ripe banana",
+      "1/2 cup fresh baby spinach",
+      "2 large eggs (1 for pancakes, 1 for cod coating)",
+      "2/3 cup rolled oats (ground fine)",
+      "150 g skinless boneless cod fillet",
+      "Pinch of mild paprika",
+      "1 tsp unsalted butter & drizzle of olive oil",
+    ],
+    otherMealsNote: "Friday dinner and snack ideas (plus Weeks 2–12) are waiting inside BabyBites.",
   },
   {
-    id: "mon-lunch",
-    dayLabel: "Day 1 • Monday",
-    mealLabel: "Lunch • Featured Soup",
-    recipeName: "Salmon, Spinach & Quinoa Soup",
-    age: "6+ Months",
-    prepTime: "10 min",
-    cookTime: "18 min",
-    textureNote: "Velvety creamy soup (smooth for 6m, soft quinoa pearls for 9m+)",
-    featured: true,
-    summary:
-      "The centerpiece of Week 1! Wild omega-3 salmon, iron-rich baby spinach, and pillowy quinoa simmered in creamy milk—cook once and enjoy effortlessly on Tuesday and Wednesday dinners too.",
-    ingredients: [
-      "150 g (5 oz) skinless wild salmon fillet, bone-checked",
-      "1 cup fresh baby spinach leaves, finely chopped",
-      "1/4 cup quinoa, thoroughly rinsed",
-      "1.5 cups no-salt-added vegetable broth or water",
-      "1/3 cup full-fat unsweetened coconut milk or whole milk",
-      "1 tbsp extra virgin olive oil & pinch of dill",
+    dayNumber: 6,
+    dayName: "Saturday",
+    theme: "Weekend Favorites & Soft Meatballs",
+    accent: "sky",
+    mealsOverview: [
+      { slot: "Breakfast", title: "Banana Oat Mini Pancakes", status: "included", note: "Prep below" },
+      { slot: "Lunch", title: "Turkey & Veggie Mini Meatballs", status: "included", note: "Prep below" },
+      { slot: "Dinner", title: "Reserved in BabyBites", status: "reserved" },
+      { slot: "Snack", title: "Reserved in BabyBites", status: "reserved" },
     ],
-    steps: [
+    recipes: [
       {
-        title: "Rinse Quinoa & Bone-Check Salmon",
-        detail:
-          "Rinse quinoa 30 seconds in a fine-mesh strainer. Sweep fingertips across raw salmon to confirm zero pin bones remain, then cut into 1-inch cubes.",
+        id: "d6-breakfast",
+        slot: "Breakfast",
+        tag: "Pancakes • 6+ Months",
+        recipeName: "Banana Oat Mini Pancakes (Weekend Batch)",
+        timeLabel: "15 min total",
+        summary: "Our easiest crowd-pleasing breakfast—double it so the whole family eats together!",
+        steps: [
+          "Mash 1 ripe banana smooth in a mixing bowl (or 2 bananas for a family batch).",
+          "Whisk in 1 egg, 1/3 cup oat flour, and a tiny dash of cinnamon.",
+          "Cook small mini rounds on medium-low heat in a lightly buttered skillet, 2 minutes per side.",
+          "Cool slightly and serve with plain yogurt or smashed berries on the side.",
+        ],
+        momTip: "Freeze extra mini pancakes flat on a tray so Sunday-to-Wednesday breakfasts take 1 minute.",
       },
       {
-        title: "Simmer Quinoa Until Tender",
-        detail:
-          "Warm olive oil with a pinch of dill, add quinoa and broth, cover, and simmer 12 minutes until soft and translucent.",
-      },
-      {
-        title: "Poach Salmon & Wilt Spinach",
-        detail:
-          "Add salmon cubes and cover 4 to 5 minutes until flaky opaque pink. Stir in finely chopped spinach during the final 2 minutes until bright green.",
-      },
-      {
-        title: "Blend Creamy & Cool",
-        detail:
-          "Swirl in coconut or whole milk off the heat and blend to your baby's stage. Cool to lukewarm and test on your inner wrist before offering.",
-      },
-    ],
-    servingTip: "Serve with a pre-loaded soft silicone spoon so baby can self-feed right alongside you.",
-    storageTip: "Refrigerate Day 2's portion up to 48 hours and freeze Day 3's portion in 3 oz silicone cubes up to 3 months.",
-  },
-  {
-    id: "mon-dinner",
-    dayLabel: "Day 1 • Monday",
-    mealLabel: "Dinner • Finger Food",
-    recipeName: "Soft Broccoli & Cheddar Tots",
-    age: "6+ Months",
-    prepTime: "10 min",
-    cookTime: "18 min",
-    textureNote: "Tender baked logs that squish cleanly between gums",
-    summary:
-      "Savory, handheld green veggie tots loaded with calcium and Vitamin C—a fun real-food dinner babies love picking up.",
-    ingredients: [
-      "1 cup finely steamed broccoli florets (tender tops)",
-      "1/3 cup finely grated low-sodium mild cheddar",
-      "1 large egg & 3 tbsp soft breadcrumbs (or oat flour)",
-      "Pinch of garlic powder (zero added salt)",
-    ],
-    steps: [
-      {
-        title: "Steam & Chop Fine",
-        detail: "Steam broccoli 6 minutes until very soft, squeeze gently to remove excess water, and chop finely.",
-      },
-      {
-        title: "Shape Into Mini Logs",
-        detail:
-          "Mix broccoli, cheddar, egg, breadcrumbs, and garlic powder. Shape into finger-sized logs (easier to grip than small balls at 6+ months).",
-      },
-      {
-        title: "Bake Soft Golden",
-        detail: "Bake at 190°C (375°F) on parchment for 16 to 18 minutes, flipping halfway. Cool before serving.",
+        id: "d6-lunch",
+        slot: "Lunch",
+        tag: "Finger Food • 6+ Months",
+        recipeName: "Turkey & Veggie Mini Meatballs",
+        timeLabel: "28 min total",
+        summary: "Juicy baked meatballs with finely grated zucchini and carrot to keep every bite super moist.",
+        steps: [
+          "Heat oven to 190°C (375°F). Squeeze excess water out of 2 tbsp finely grated zucchini.",
+          "Mix 150 g ground turkey, zucchini, 2 tbsp grated carrot, 1 tbsp oat flour, and a pinch of oregano.",
+          "Roll into small oval/log shapes (ovals are safer and easier for tiny hands to hold than round balls).",
+          "Bake on parchment 16–18 minutes until fully cooked and juicy. Cool and cut lengthwise to serve.",
+        ],
+        momTip: "Serve alongside a spoonful of warm tomato sauce for fun dipping!",
       },
     ],
-    servingTip: "Log shapes prevent rolling and help babies scoop comfortably with their full palm.",
-    storageTip: "Fridge up to 3 days; freezes wonderfully up to 2 months.",
-  },
-  {
-    id: "mon-snack",
-    dayLabel: "Day 1 • Monday",
-    mealLabel: "Snack • BLW Finger Food",
-    recipeName: "Steamed Soft Apple Spears",
-    age: "6+ Months",
-    prepTime: "4 min",
-    cookTime: "7 min",
-    textureNote: "Squish-test soft spears (never raw hard apple)",
-    summary: "Sweet, aromatic finger-food spears that build safe early chewing and confident grasping.",
-    ingredients: [
-      "1/2 sweet red apple, peeled, cored & cut into thick finger-width spears",
-      "Pinch of Ceylon cinnamon",
-    ],
-    steps: [
-      {
-        title: "Cut Thick Spears",
-        detail: "Peel completely and slice into thick spears roughly the width of two adult fingers.",
-      },
-      {
-        title: "Steam Until Easily Squished",
-        detail: "Steam 6 to 8 minutes until easily squishable between thumb and forefinger with zero snap.",
-      },
-    ],
-    servingTip: "Cool fully until lukewarm and test firmness before handing to baby.",
-    storageTip: "Keep chilled airtight up to 2 days.",
-  },
-
-  // ---- DAY 2 (ALL 4 MEALS) ----
-  {
-    id: "tue-breakfast",
-    dayLabel: "Day 2 • Tuesday",
-    mealLabel: "Breakfast • Finger Food",
-    recipeName: "Egg & Spinach Mini Muffins",
-    age: "6+ Months",
-    prepTime: "5 min",
-    cookTime: "15 min",
-    textureNote: "Soft, spongy savory egg bites rich in choline & iron",
-    summary:
-      "Make-ahead protein-packed mini egg muffins with tender baby spinach—zero mess and effortless for busy mornings.",
-    ingredients: [
-      "2 large pasture-raised eggs",
-      "1/4 cup fresh baby spinach, finely minced",
-      "2 tbsp whole milk & 2 tbsp finely grated mild cheddar",
-    ],
-    steps: [
-      {
-        title: "Whisk & Fold Greens",
-        detail: "Whisk eggs with milk, then stir in minced spinach and mild cheddar.",
-      },
-      {
-        title: "Bake Soft",
-        detail: "Pour into greased silicone mini muffin cups and bake at 180°C (350°F) for 13 to 15 minutes until gently set.",
-      },
-      {
-        title: "Serve Quartered or in Strips",
-        detail: "Cool fully and offer halved vertically for easy 6m+ gripping.",
-      },
-    ],
-    servingTip: "Silicone muffin molds release cleanly with zero crisp tough edges.",
-    storageTip: "Refrigerate up to 3 days or freeze up to 2 months.",
-  },
-  {
-    id: "tue-lunch",
-    dayLabel: "Day 2 • Tuesday",
-    mealLabel: "Lunch • Finger Food",
-    recipeName: "Avocado Toast Strips",
-    age: "6+ Months",
-    prepTime: "4 min",
-    cookTime: "2 min",
-    textureNote: "Lightly toasted bread fingers smeared with creamy healthy fat",
-    summary:
-      "A classic Baby-Led Weaning favorite delivering brain-building fats on easy-to-hold whole-grain strips.",
-    ingredients: [
-      "1 slice whole-grain bread, lightly toasted",
-      "1/2 ripe Hass avocado, mashed gently",
-      "Tiny sprinkle of hemp hearts (optional, for grip & iron)",
-    ],
-    steps: [
-      {
-        title: "Lightly Toast & Cut",
-        detail: "Toast bread until just firm (not hard or crunchy) and cut into two-finger-wide strips.",
-      },
-      {
-        title: "Spread Avocado",
-        detail: "Spread a thin layer of mashed avocado over each strip and press on a pinch of hemp hearts.",
-      },
-    ],
-    servingTip: "Offer two strips at a time so baby can chew one while holding the other.",
-    storageTip: "Serve immediately for the best texture.",
-  },
-  {
-    id: "tue-dinner",
-    dayLabel: "Day 2 • Tuesday",
-    mealLabel: "Dinner • Soup Leftover",
-    recipeName: "Salmon, Spinach & Quinoa Soup (Batch Leftover)",
-    age: "6+ Months",
-    prepTime: "1 min",
-    cookTime: "3 min",
-    textureNote: "Same velvety comforting bowl from Monday's batch",
-    isReheat: true,
-    summary:
-      "Cook once, serve joyfully twice! Warm a single fridge portion for an instant omega-3 dinner with zero extra dishes.",
-    ingredients: ["3 to 4 oz chilled soup from Monday's batch", "1 tbsp warm water or milk"],
-    steps: [
-      {
-        title: "Warm Gently",
-        detail:
-          "Simmer on low heat 3 minutes with 1 tbsp warm water or milk until silky. Stir well and wrist-test before serving.",
-      },
-    ],
-    servingTip: "Serve alongside a soft strip of lightly toasted bread for cozy dipping.",
-    storageTip: "Use chilled batch leftovers within 48 hours of cooking.",
-  },
-  {
-    id: "tue-snack",
-    dayLabel: "Day 2 • Tuesday",
-    mealLabel: "Snack • Real Bowl",
-    recipeName: "Greek Yogurt & Soft Pear Spears",
-    age: "6+ Months",
-    prepTime: "3 min",
-    cookTime: "0 min",
-    textureNote: "Creamy calcium-rich dip paired with juicy ripe pear",
-    summary:
-      "Probiotic whole-milk Greek yogurt served beside soft peeled pear spears so baby practices dipping and self-feeding.",
-    ingredients: [
-      "3 tbsp plain unsweetened whole-milk Greek yogurt",
-      "1/2 very ripe soft Bartlett pear, peeled & cut in spears",
-    ],
-    steps: [
-      {
-        title: "Prepare Soft Pear",
-        detail: "Peel and slice ripe pear into thick spears (steam 3 minutes if slightly firm).",
-      },
-      {
-        title: "Serve Side by Side",
-        detail: "Offer pear spears next to a shallow bowl of thick yogurt with a pre-loaded silicone spoon.",
-      },
-    ],
-    servingTip: "Roll slippery pear spears in a dusting of ground oats for effortless baby grip.",
-    storageTip: "Best enjoyed fresh within 1 day.",
-  },
-
-  // ---- DAYS 3–7 REAL FOOD HIGHLIGHTS ----
-  {
-    id: "wed-breakfast",
-    dayLabel: "Day 3 • Wednesday",
-    mealLabel: "Breakfast • Pancakes",
-    recipeName: "Pumpkin & Ricotta Mini Pancakes",
-    age: "6+ Months",
-    prepTime: "5 min",
-    cookTime: "10 min",
-    textureNote: "Ultra-moist, fluffy Vitamin A pancakes",
-    summary: "Velvety whole-milk ricotta keeps these golden pumpkin mini pancakes pillowy and easy to gum.",
-    ingredients: [
-      "1/2 cup pure pumpkin puree & 1/2 cup ricotta cheese",
-      "1 egg, 1/3 cup oat flour & 1/2 tsp baking powder",
-      "Pinch of Ceylon cinnamon & unsalted butter for pan",
-    ],
-    steps: [
-      {
-        title: "Mix & Rest",
-        detail: "Whisk wet ingredients smooth, fold in oat flour, baking powder, and cinnamon, and rest 2 minutes.",
-      },
-      {
-        title: "Cook Mini Rounds",
-        detail: "Cook 1.5 tbsp dollops over medium-low heat 2 to 3 minutes per side until puffed and golden.",
-      },
-    ],
-    servingTip: "Serve whole mini rounds for palmar grasp at 6+ months.",
-    storageTip: "Freeze flat up to 3 months for instant mornings.",
-  },
-  {
-    id: "wed-lunch",
-    dayLabel: "Day 3 • Wednesday",
-    mealLabel: "Lunch • Finger Food",
-    recipeName: "Roasted Soft Sweet Potato Wedges",
-    age: "6+ Months",
-    prepTime: "5 min",
-    cookTime: "25 min",
-    textureNote: "Caramelized soft finger wedges",
-    summary: "Oven-roasted sweet potato spears tossed in olive oil—one of the very best starter BLW finger foods.",
-    ingredients: [
-      "1 medium sweet potato, peeled & cut into thick wedges",
-      "1 tbsp extra virgin olive oil & pinch of thyme",
-    ],
-    steps: [
-      {
-        title: "Roast Until Tender",
-        detail: "Toss wedges with olive oil and thyme. Roast at 200°C (400°F) for 22 to 25 minutes until completely fork-soft.",
-      },
-      {
-        title: "Cool Before Serving",
-        detail: "Let cool until comfortably warm inside and pass the squish test.",
-      },
-    ],
-    servingTip: "Avoid thick crispy edges—flip halfway for even tenderness.",
-    storageTip: "Refrigerate up to 3 days.",
-  },
-  {
-    id: "thu-lunch",
-    dayLabel: "Day 4 • Thursday",
-    mealLabel: "Lunch • Soup",
-    recipeName: "Creamy Lentil & Carrot Soup",
-    age: "6+ Months",
-    prepTime: "6 min",
-    cookTime: "18 min",
-    textureNote: "Hearty velvety soup rich in plant iron",
-    summary: "Sweet tender carrots and red lentils simmered into a bright orange soup babies devour with toast dippers.",
-    ingredients: [
-      "1/4 cup red lentils, rinsed well",
-      "1 medium carrot, chopped & 1 cup no-salt broth",
-      "1 tbsp olive oil & 2 tbsp full-fat coconut milk",
-    ],
-    steps: [
-      {
-        title: "Simmer Tender",
-        detail: "Simmer lentils, carrot, and broth 15 to 18 minutes until soft and creamy.",
-      },
-      {
-        title: "Swirl & Blend",
-        detail: "Blend with olive oil and coconut milk to a thick, spoon-clinging soup.",
-      },
-    ],
-    servingTip: "Serve thick so babies can scoop it easily with a pre-loaded silicone spoon.",
-    storageTip: "Freezes smoothly up to 3 months.",
-  },
-  {
-    id: "fri-lunch",
-    dayLabel: "Day 5 • Friday",
-    mealLabel: "Lunch • Finger Food",
-    recipeName: "Baked Soft Cod Fingers",
-    age: "6+ Months",
-    prepTime: "8 min",
-    cookTime: "14 min",
-    textureNote: "Delicate flaky white fish in soft golden coat",
-    summary: "Mild, boneless cod baked into two-finger strips that flake effortlessly between baby gums.",
-    ingredients: [
-      "150 g skinless boneless cod fillet, cut in thick strips",
-      "1 egg (beaten) & 1/3 cup finely ground oats or breadcrumbs",
-      "Pinch of mild paprika & drizzle of olive oil",
-    ],
-    steps: [
-      {
-        title: "Coat Gently",
-        detail: "Sweep fish for bones, dip strips in beaten egg, then press lightly into oat crumbs.",
-      },
-      {
-        title: "Bake Flaky",
-        detail: "Drizzle with olive oil and bake at 190°C (375°F) for 12 to 14 minutes until opaque and flaky.",
-      },
-    ],
-    servingTip: "Always serve white fish slightly cooled and gently tested for any pin bones.",
-    storageTip: "Best fresh or chilled up to 24 hours.",
-  },
-  {
-    id: "sat-lunch",
-    dayLabel: "Day 6 • Saturday",
-    mealLabel: "Lunch • Finger Food",
-    recipeName: "Turkey & Veggie Mini Meatballs",
-    age: "6+ Months",
-    prepTime: "10 min",
-    cookTime: "18 min",
-    textureNote: "Juicy baked soft veggie-packed meatballs",
-    summary: "Hidden grated carrot and zucchini keep these savory turkey meatballs moist, tender, and iron-rich.",
-    ingredients: [
+    shoppingTitle: "Shopping List for Day 6 Recipes",
+    shoppingItems: [
+      "1 ripe banana & 1 large egg",
+      "1/2 cup oat flour (total for both recipes)",
+      "Pinch of cinnamon & dried oregano",
       "150 g lean ground turkey",
-      "2 tbsp finely grated zucchini & 2 tbsp grated carrot",
-      "1 tbsp oat flour & pinch of dried oregano",
+      "2 tbsp finely grated zucchini",
+      "2 tbsp finely grated carrot",
+      "1 tsp unsalted butter (for pan)",
     ],
-    steps: [
-      {
-        title: "Mix & Shape",
-        detail: "Squeeze excess moisture from grated zucchini, mix with turkey, carrot, oat flour, and oregano, and shape into soft ovals.",
-      },
-      {
-        title: "Bake Moist",
-        detail: "Bake at 190°C (375°F) for 16 to 18 minutes until cooked through and juicy. Serve halved lengthwise.",
-      },
-    ],
-    servingTip: "Offer juicy oval strips or mashed slightly with soft tomato sauce.",
-    storageTip: "Freeze cooked meatballs up to 3 months.",
+    otherMealsNote: "Saturday dinner and snack ideas are waiting inside BabyBites.",
   },
   {
-    id: "sun-lunch",
-    dayLabel: "Day 7 • Sunday",
-    mealLabel: "Lunch • Real Meal",
-    recipeName: "Soft Penne with Tomato-Lentil Sauce",
-    age: "6+ Months",
-    prepTime: "5 min",
-    cookTime: "15 min",
-    textureNote: "Overcooked soft large pasta shapes easy to hold",
-    summary: "Real family pasta adapted for tiny hands using large penne simmered extra-tender in iron-rich tomato-lentil sauce.",
-    ingredients: [
+    dayNumber: 7,
+    dayName: "Sunday",
+    theme: "Cozy Waffles & Family-Style Pasta",
+    accent: "sage",
+    mealsOverview: [
+      { slot: "Breakfast", title: "Oat & Blueberry Mini Waffles", status: "included", note: "Prep below" },
+      { slot: "Lunch", title: "Soft Penne with Tomato-Lentil Sauce", status: "included", note: "Prep below" },
+      { slot: "Dinner", title: "Reserved in BabyBites", status: "reserved" },
+      { slot: "Snack", title: "Reserved in BabyBites", status: "reserved" },
+    ],
+    recipes: [
+      {
+        id: "d7-breakfast",
+        slot: "Breakfast",
+        tag: "Finger Food • 6+ Months",
+        recipeName: "Oat & Blueberry Mini Waffles",
+        timeLabel: "14 min total",
+        summary: "Soft, easy-to-hold berry waffles (or cook the exact same batter as pan-fried strips if you have no waffle iron!).",
+        steps: [
+          "Blend 1/2 cup rolled oats, 1 ripe banana, 1 egg, and 2 tbsp milk until smooth.",
+          "Gently stir in a small handful of squished fresh blueberries.",
+          "Pour into a lightly greased mini waffle maker (or skillet) and cook 3–4 minutes until golden and soft.",
+          "Let cool and cut into wide easy-grip strips before offering.",
+        ],
+        momTip: "No waffle iron? Cook flat in a non-stick skillet on low heat—same soft delicious result!",
+      },
+      {
+        id: "d7-lunch",
+        slot: "Lunch",
+        tag: "Real Family Meal • 6+ Months",
+        recipeName: "Soft Penne with Tomato-Lentil Sauce",
+        timeLabel: "20 min total",
+        summary: "Real family pasta cooked extra tender and tossed in an iron-boosted tomato sauce.",
+        steps: [
+          "Boil 1/2 cup large penne (or fusilli) 2–3 minutes longer than the package says so it turns super soft.",
+          "Blend 1/2 cup no-salt crushed tomato sauce with 2 tbsp cooked soft red lentils and 1 tsp olive oil.",
+          "Drain pasta and toss warmly in the smooth red sauce until every tube is coated.",
+          "Cool until comfortably warm before placing 3–4 large pieces on baby's tray.",
+        ],
+        momTip: "Big pasta shapes like penne or rigatoni are the easiest for 6-month-olds to pick up themselves.",
+      },
+    ],
+    shoppingTitle: "Shopping List for Day 7 Recipes",
+    shoppingItems: [
+      "1/2 cup rolled oats",
+      "1 ripe banana & 1 large egg",
+      "2 tbsp whole milk",
+      "Small handful fresh blueberries",
       "1/2 cup large penne or fusilli pasta",
       "1/2 cup no-salt crushed tomato sauce",
-      "2 tbsp cooked red lentils & 1 tsp olive oil",
+      "2 tbsp cooked red lentils",
+      "1 tsp extra virgin olive oil",
     ],
-    steps: [
-      {
-        title: "Boil Extra Tender",
-        detail: "Cook large pasta 2 to 3 minutes past package directions so it squishes easily between fingers.",
-      },
-      {
-        title: "Toss in Rich Sauce",
-        detail: "Blend crushed tomatoes with soft lentils and olive oil, toss warm pasta gently, and cool.",
-      },
-    ],
-    servingTip: "Large ridged shapes like penne or rigatoni are easiest for 6m+ hands to hold.",
-    storageTip: "Refrigerate up to 2 days.",
+    otherMealsNote: "Sunday dinner, snack, and your complete Weeks 2–12 roadmap are waiting inside BabyBites.",
   },
-];
-
-export const reservedSlotsNote: ReservedTeaser[] = [
-  { dayLabel: "Wednesday", slot: "Snack", hint: "No-bake oat & banana energy finger" },
-  { dayLabel: "Thursday", slot: "Snack", hint: "Soft cucumber ribbons & creamy hummus" },
-  { dayLabel: "Friday", slot: "Dinner & Snack", hint: "Mini veggie pizza toast + fruit bite" },
-  { dayLabel: "Saturday", slot: "Dinner & Snack", hint: "Creamy chicken noodle soup + muffin" },
-  { dayLabel: "Sunday", slot: "Dinner & Snack", hint: "Soft salmon patties + Week 2 prep" },
 ];

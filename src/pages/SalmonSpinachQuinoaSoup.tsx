@@ -709,9 +709,9 @@ const SalmonSpinachQuinoaSoup = ({ initialTab = "recipe" }: SalmonSpinachQuinoaS
                 See How This Soup Fits Into a Full Week 1 Meal Plan
               </h2>
               <p className="text-xs text-[#546257] mt-1.5 max-w-md mx-auto leading-relaxed">
-                Open the dedicated <strong>Weekly Meal Plan</strong> tab to view our printable Week
-                1 table (2 full days + 2–3 daily meals), download the 7-page magazine PDF, and
-                follow the shopping list &amp; step-by-step prep guides!
+                Open the dedicated <strong>Weekly Meal Plan</strong> tab for our clean{" "}
+                <strong>day-by-day layout</strong>: each day&apos;s foods, 2 easy recipes, and
+                that day&apos;s shopping list — plus the 10-page printable PDF!
               </p>
               <button
                 type="button"
